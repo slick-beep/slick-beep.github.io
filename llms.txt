@@ -1,0 +1,15 @@
+# SLAIC Systems
+
+> SLAIC Systems (St. Lawrence AI Connections) builds AI tools, custom dashboards, and workflow automation for small and local businesses in St. Lawrence County and the North Country of New York. Based in Potsdam, NY. Owner: JD Meyers.
+
+## Contact
+- Email: slaic.hq@gmail.com
+- Phone: (315) 244-4155
+- Website: https://slick-beep.github.io/
+
+## Pages
+- [Home](https://slick-beep.github.io/): services, about, service area, contact
+- [Blog](https://slick-beep.github.io/blog/): notes on AI tools, dashboards, and automation for local businesses
+- [Introducing SLAIC Systems](https://slick-beep.github.io/blog/introducing-slaic-systems.html)
+- [What a custom dashboard can do for a small North Country business](https://slick-beep.github.io/blog/custom-dashboards-small-business.html)
+- [5 repetitive tasks local businesses can automate first](https://slick-beep.github.io/blog/repetitive-tasks-to-automate.html)
