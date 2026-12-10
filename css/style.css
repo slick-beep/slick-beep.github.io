@@ -126,7 +126,7 @@ body.booted .orb-node{animation:label-flicker .7s steps(2) both}
   animation:dial-spin 14s linear infinite}
 .dial span{position:absolute;inset:38%;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
 @keyframes dial-spin{to{transform:rotate(360deg)}}
-.coords{color:var(--ice);font-size:.82rem;letter-spacing:.06em;margin-top:auto}
+.coords{color:var(--ice);font-size:.76rem;white-space:nowrap;letter-spacing:.06em;margin-top:auto}
 .coords-sub{color:var(--text-dim);font-size:.62rem;letter-spacing:.2em}
 .gauge-wrap{position:relative;text-align:center}
 .gauge{width:76px;height:76px;transform:rotate(-90deg)}
@@ -144,7 +144,7 @@ body.booted .orb-node{animation:label-flicker .7s steps(2) both}
 .hex-panel i.warm{background:rgba(60,212,255,.55)}
 #radarCanvas{width:76px;height:76px;display:block;margin:0 auto}
 .clock-module{display:flex;flex-direction:column;justify-content:center}
-.hud-clock{font-size:1.12rem;color:var(--ice);text-shadow:0 0 12px rgba(60,212,255,.6)}
+.hud-clock{font-size:1rem;white-space:nowrap;color:var(--ice);text-shadow:0 0 12px rgba(60,212,255,.6)}
 .hud-date{font-size:.66rem;color:var(--text-dim);letter-spacing:.14em;margin-top:4px}
 
 .hero-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0;padding:8px 0}
