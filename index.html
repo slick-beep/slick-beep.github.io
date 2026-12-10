@@ -24,31 +24,17 @@
   <meta name="twitter:image" content="https://slick-beep.github.io/assets/og-image.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600;700&amp;family=Orbitron:wght@500;700;800&amp;family=Rajdhani:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;family=Orbitron:wght@500;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <noscript><style>.boot{display:none}</style></noscript>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"ProfessionalService","name":"SLAIC Systems","alternateName":"St. Lawrence AI Connections","url":"https://slick-beep.github.io/","email":"slaic.hq@gmail.com","telephone":"+1-315-244-4155","description":"Custom dashboards, trackers, and automations for businesses in St. Lawrence County and the North Country. Based in Potsdam, NY.","address":{"@type":"PostalAddress","addressLocality":"Potsdam","addressRegion":"NY","addressCountry":"US"},"areaServed":["Potsdam, NY","Canton, NY","Massena, NY","Ogdensburg, NY","St. Lawrence County, NY"],"logo":"https://slick-beep.github.io/assets/logo.svg","image":"https://slick-beep.github.io/assets/og-image.png"}
   </script>
 </head>
 <body>
-  <!-- BOOT SEQUENCE -->
-  <div id="boot" class="boot" role="status" aria-label="Loading SLAIC Systems">
-    <div class="boot-inner">
-      <div class="boot-cursor" aria-hidden="true"></div>
-      <div id="bootLines" class="boot-lines" aria-hidden="true"></div>
-      <div class="boot-track" aria-hidden="true"><div id="bootBar" class="boot-bar"></div></div>
-      <p class="boot-skip">Click anywhere to skip</p>
-    </div>
-  </div>
-
-  <div class="scanlines" aria-hidden="true"></div>
-  <div class="vignette" aria-hidden="true"></div>
-
   <header class="topbar">
     <a class="brand" href="#top" aria-label="SLAIC Systems home">
       <span class="brand-ring" aria-hidden="true">S</span>
-      <span><strong>SLAIC</strong><small>SYSTEMS // v2.6.1</small></span>
+      <span><strong>SLAIC</strong><small>SYSTEMS</small></span>
     </a>
     <nav aria-label="Main navigation">
       <a href="#outcomes">Outcomes</a>
@@ -61,352 +47,222 @@
   </header>
 
   <main id="top">
-    <!-- ================= HERO ================= -->
+    <!-- HERO -->
     <section class="hero" aria-label="SLAIC Systems introduction">
-      <div class="hero-grid-bg" aria-hidden="true"></div>
-      <span class="screen-corner tl" aria-hidden="true"></span><span class="screen-corner tr" aria-hidden="true"></span>
-      <span class="screen-corner bl" aria-hidden="true"></span><span class="screen-corner br" aria-hidden="true"></span>
-
-      <!-- HERO LEFT RAIL -->
-      <aside class="rail rail-left hud-panel" aria-label="System status panel">
-        <div class="rail-head"><span>MOD-01</span><span class="sys-ok">SYS.OK</span></div>
-        <h2 class="rail-title">System status</h2>
-        <ul class="status-list">
-          <li><span class="dot green"></span>Core <b>ONLINE</b></li>
-          <li><span class="dot green"></span>Dashboards <b>SYNCED</b></li>
-          <li><span class="dot amber"></span>Automation <b>WORKING</b></li>
-          <li><span class="dot blue"></span>AI layer <b>READY</b></li>
-        </ul>
-        <div class="rail-module">
-          <div class="module-label"><span>Throughput</span><span id="sparkValue">--</span></div>
-          <canvas id="sparkCanvas" width="220" height="56" aria-hidden="true"></canvas>
-        </div>
-        <div class="rail-module log-module">
-          <div class="module-label"><span>Event log</span><span>LIVE</span></div>
-          <ul id="logFeed" class="log-feed" aria-hidden="true"></ul>
-        </div>
-        <div class="rail-row">
-          <div class="rail-module half">
-            <div class="module-label"><span>Signal</span></div>
-            <div id="signalBars" class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
-          <div class="rail-module half dial-wrap">
-            <div class="module-label"><span>Sync dial</span></div>
-            <div class="dial" aria-hidden="true"><span></span></div>
-          </div>
-        </div>
-        <div class="coords mono" id="coords">44.6698° N / 74.9813° W</div>
-        <div class="coords-sub mono">POTSDAM NODE // NORTH COUNTRY GRID</div>
-      </aside>
-
-      <!-- HERO CENTER ORB -->
-      <div class="hero-center">
-        <p class="eyebrow mono">St. Lawrence AI Connections // Potsdam, NY</p>
-        <div id="orbWrap" class="orb-wrap">
-          <canvas id="orbCanvas" aria-hidden="true"></canvas>
-          <div class="orb-core-label" aria-hidden="true"><strong>SLAIC</strong><span>SYSTEMS</span></div>
-          <span class="orb-node" style="--x:6%;--y:18%">FORMS</span>
-          <span class="orb-node" style="--x:84%;--y:14%">SHEETS</span>
-          <span class="orb-node" style="--x:0%;--y:56%">DASHBOARDS</span>
-          <span class="orb-node" style="--x:86%;--y:54%">AUTOMATION</span>
-          <span class="orb-node" style="--x:12%;--y:88%">ALERTS</span>
-          <span class="orb-node" style="--x:80%;--y:88%">AI</span>
-        </div>
-        <h1 class="headline"><span id="typedHeadline">Your business, connected.</span><span class="type-cursor" aria-hidden="true"></span></h1>
-        <p class="subline">Custom dashboards, trackers, and automations for North Country businesses. Stop chasing spreadsheets. See everything in one place.</p>
-        <div class="hero-actions">
-          <a class="btn btn-gold" href="#demos">See it in action</a>
-          <a class="btn btn-ghost" href="#contact">Start a conversation</a>
-        </div>
-      </div>
-
-      <!-- HERO RIGHT RAIL -->
-      <aside class="rail rail-right hud-panel" aria-label="Active connections panel">
-        <div class="rail-head"><span>MOD-02</span><span class="sys-ok">LINK.OK</span></div>
-        <h2 class="rail-title">Active connections</h2>
-        <ul class="conn-list" id="connList">
-          <li><span class="dot green"></span>Forms <b class="latency">-- ms</b></li>
-          <li><span class="dot green"></span>Sheets <b class="latency">-- ms</b></li>
-          <li><span class="dot blue"></span>Email <b class="latency">-- ms</b></li>
-          <li><span class="dot green"></span>Calendar <b class="latency">-- ms</b></li>
-          <li><span class="dot amber"></span>Dashboard <b class="latency">-- ms</b></li>
-          <li><span class="dot blue"></span>AI <b class="latency">-- ms</b></li>
-        </ul>
-        <div class="rail-row">
-          <div class="rail-module half gauge-wrap">
-            <div class="module-label"><span>Sync</span></div>
-            <svg class="gauge" viewBox="0 0 100 100" aria-hidden="true">
-              <circle cx="50" cy="50" r="42" class="gauge-bg"></circle>
-              <circle id="gaugeArc" cx="50" cy="50" r="42" class="gauge-arc"></circle>
-            </svg>
-            <div class="gauge-pct mono" id="gaugePct">0%</div>
-          </div>
-          <div class="rail-module half">
-            <div class="module-label"><span>Load</span></div>
-            <div id="breathBars" class="breath-bars" aria-hidden="true"></div>
-          </div>
-        </div>
-        <div class="rail-module">
-          <div class="module-label"><span>Sector heat</span><span>HEX-09</span></div>
-          <div id="hexPanel" class="hex-panel" aria-hidden="true"></div>
-        </div>
-        <div class="rail-row clock-row">
-          <div class="rail-module half radar-module">
-            <div class="module-label"><span>Radar</span></div>
-            <canvas id="radarCanvas" width="96" height="96" aria-hidden="true"></canvas>
-          </div>
-          <div class="rail-module half clock-module">
-            <div class="module-label"><span>Local time</span></div>
-            <div id="hudClock" class="hud-clock mono">--:--:--</div>
-            <div id="hudDate" class="hud-date mono">---</div>
-          </div>
-        </div>
-      </aside>
-    </section>
-
-    <!-- ================= OUTCOMES ================= -->
-    <section id="outcomes" class="section">
-      <div class="section-head reveal">
-        <p class="eyebrow mono">MOD-03 // Outcomes</p>
-        <h2 class="glitch">What it does for you</h2>
-        <p>Plain tools that answer one question fast: what needs your attention today?</p>
-      </div>
-      <div class="outcome-grid">
-        <article class="hud-panel outcome reveal"><span class="code mono">OUT-01</span><div class="mini-visual visual-glance" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h3>See everything at a glance</h3><p>One live dashboard for sales, jobs, inventory, or leads, instead of five spreadsheets.</p></article>
-        <article class="hud-panel outcome reveal"><span class="code mono">OUT-02</span><div class="mini-visual visual-lead" aria-hidden="true"><i></i><i></i><i></i></div><h3>Never lose a lead</h3><p>Every inquiry is captured, tracked, and followed up on, automatically.</p></article>
-        <article class="hud-panel outcome reveal"><span class="code mono">OUT-03</span><div class="mini-visual visual-flow" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h3>Cut the busywork</h3><p>Forms fill your sheets. Sheets update your dashboards. Alerts reach you. No copy and paste.</p></article>
-        <article class="hud-panel outcome reveal"><span class="code mono">OUT-04</span><div class="mini-visual visual-stock" aria-hidden="true"><i></i><i></i><i></i></div><h3>Know what's running low</h3><p>Inventory and supply trackers that warn you before you run out.</p></article>
-        <article class="hud-panel outcome reveal"><span class="code mono">OUT-05</span><div class="mini-visual visual-alert" aria-hidden="true"><i></i></div><h3>Get the right alert at the right time</h3><p>Email or text alerts when something needs you, and silence when it doesn't.</p></article>
-        <article class="hud-panel outcome reveal"><span class="code mono">OUT-06</span><div class="mini-visual visual-ai" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><h3>AI that actually helps</h3><p>Smart tools that read receipts, sort requests, and summarize your week.</p></article>
-      </div>
-    </section>
-
-    <!-- ================= DEMOS ================= -->
-    <section id="demos" class="section">
-      <div class="section-head reveal">
-        <p class="eyebrow mono">MOD-04 // Live demos</p>
-        <h2 class="glitch">Don't take our word for it. Try it.</h2>
-        <p>Four working examples with fictional North Country businesses. Click, drag, search, and toggle. This is the kind of screen your business could run on.</p>
-      </div>
-
-      <div class="demo-tabs" role="tablist" aria-label="Demo trackers">
-        <button class="demo-tab is-active" role="tab" aria-selected="true" data-demo="leads" id="tab-leads">Lead Tracker</button>
-        <button class="demo-tab" role="tab" aria-selected="false" data-demo="inventory" id="tab-inventory">Inventory Monitor</button>
-        <button class="demo-tab" role="tab" aria-selected="false" data-demo="jobs" id="tab-jobs">Job Board</button>
-        <button class="demo-tab" role="tab" aria-selected="false" data-demo="pulse" id="tab-pulse">Business Pulse</button>
-      </div>
-
-      <!-- DEMO: LEAD TRACKER -->
-      <article class="hud-panel demo-panel is-active reveal" id="demo-leads" role="tabpanel" aria-labelledby="tab-leads">
-        <div class="demo-head">
-          <div><span class="code mono">DEMO-01 // NODE 07</span><h3>Lead Tracker</h3><p>Seaway Diner Catering</p></div>
-          <span class="demo-tag mono">DEMO DATA</span>
-        </div>
-        <div class="demo-stats">
-          <div class="stat"><span>Pipeline value this month</span><strong id="leadValue">$0</strong></div>
-          <div class="stat ring-stat">
-            <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" class="ring-bg"></circle><circle id="convRing" cx="40" cy="40" r="34" class="ring-arc"></circle></svg>
-            <div><span>Booked rate</span><strong id="convPct">0%</strong></div>
-          </div>
-          <button class="btn btn-small" id="addLead" type="button">Add test lead</button>
-        </div>
-        <p class="demo-hint">Drag a card to another column, or tap a card to move it one step forward.</p>
-        <div class="pipeline" id="pipeline">
-          <div class="pipe-col" data-stage="New"><h4>New <span class="pipe-count">0</span></h4><div class="pipe-cards"></div></div>
-          <div class="pipe-col" data-stage="Contacted"><h4>Contacted <span class="pipe-count">0</span></h4><div class="pipe-cards"></div></div>
-          <div class="pipe-col" data-stage="Quoted"><h4>Quoted <span class="pipe-count">0</span></h4><div class="pipe-cards"></div></div>
-          <div class="pipe-col" data-stage="Booked"><h4>Booked <span class="pipe-count">0</span></h4><div class="pipe-cards"></div></div>
-        </div>
-        <p class="demo-caption">Built from a Google Form and a Google Sheet. Updates live.</p>
-      </article>
-
-      <!-- DEMO: INVENTORY -->
-      <article class="hud-panel demo-panel reveal" id="demo-inventory" role="tabpanel" aria-labelledby="tab-inventory" hidden>
-        <div class="demo-head">
-          <div><span class="code mono">DEMO-02 // NODE 11</span><h3>Inventory Monitor</h3><p>Raquette Valley Hardware</p></div>
-          <span class="demo-tag mono">DEMO DATA</span>
-        </div>
-        <div class="demo-tools">
-          <label>Search stock <input id="invSearch" type="search" placeholder="Try: screws"></label>
-          <label>Show
-            <select id="invFilter">
-              <option value="all">All items</option>
-              <option value="low">Running low</option>
-              <option value="ok">Healthy stock</option>
-            </select>
-          </label>
-        </div>
-        <div class="inv-layout">
-          <ul id="invList" class="inv-list"></ul>
-          <div class="inv-side">
-            <h4>Reorder alerts</h4>
-            <ul id="invAlerts" class="alert-feed"></ul>
-            <h4>30-day usage</h4>
-            <canvas id="invChart" width="420" height="150" aria-label="Demo 30 day usage chart"></canvas>
-          </div>
-        </div>
-        <p class="demo-caption">Built from a Google Form and a Google Sheet. Updates live.</p>
-      </article>
-
-      <!-- DEMO: JOBS -->
-      <article class="hud-panel demo-panel reveal" id="demo-jobs" role="tabpanel" aria-labelledby="tab-jobs" hidden>
-        <div class="demo-head">
-          <div><span class="code mono">DEMO-03 // NODE 14</span><h3>Job and Booking Board</h3><p>Grasse River Auto</p></div>
-          <span class="demo-tag mono">DEMO DATA</span>
-        </div>
-        <div class="demo-stats">
-          <div class="stat"><span>Jobs completed</span><strong id="jobsDone">0</strong></div>
-          <div class="stat"><span>Jobs on board</span><strong id="jobsTotal">0</strong></div>
-          <p class="demo-hint">Pick a day, then tap a status chip to move a job forward.</p>
-        </div>
-        <div class="week-strip" id="weekStrip" role="group" aria-label="Days of the week"></div>
-        <div id="jobList" class="job-list"></div>
-        <p class="demo-caption">Built from a Google Form and a Google Sheet. Updates live.</p>
-      </article>
-
-      <!-- DEMO: PULSE -->
-      <article class="hud-panel demo-panel reveal" id="demo-pulse" role="tabpanel" aria-labelledby="tab-pulse" hidden>
-        <div class="demo-head">
-          <div><span class="code mono">DEMO-04 // NODE 19</span><h3>Business Pulse</h3><p>North Country General Store, a fictional shop</p></div>
-          <span class="demo-tag mono">DEMO DATA</span>
-        </div>
-        <div class="kpi-grid">
-          <div class="stat kpi"><span>Revenue this week</span><strong data-count="18420" data-prefix="$">$0</strong></div>
-          <div class="stat kpi"><span>Orders</span><strong data-count="612">0</strong></div>
-          <div class="stat kpi"><span>Average ticket</span><strong data-count="30.1" data-prefix="$" data-decimals="2">$0</strong></div>
-          <button class="btn btn-small" id="pulseRefresh" type="button">Simulate a busy day</button>
-        </div>
-        <div class="pulse-layout">
-          <div><h4>Revenue, last 14 days</h4><canvas id="pulseChart" width="640" height="230" aria-label="Demo revenue chart"></canvas></div>
-          <div><h4>Busiest hours</h4><div id="heatMap" class="heat-map" aria-label="Demo busiest hours heat map"></div><p class="heat-legend mono">QUIET <i></i><i></i><i></i><i></i> BUSY</p></div>
-        </div>
-        <p class="demo-caption">Built from a Google Form and a Google Sheet. Updates live.</p>
-      </article>
-    </section>
-
-    <!-- ================= FLOWS ================= -->
-    <section id="flows" class="section">
-      <div class="section-head reveal">
-        <p class="eyebrow mono">MOD-05 // Behind the scenes</p>
-        <h2 class="glitch">Here's what's happening behind the scenes.</h2>
-        <p>Watch a piece of information travel. Hover or tap any node for a plain-words explanation, or fire a test packet yourself.</p>
-      </div>
-
-      <article class="hud-panel flow reveal" data-flow="inquiry">
-        <div class="flow-head"><div><span class="code mono">FLOW-01</span><h3>Customer inquiry</h3></div><button class="btn btn-small send-packet" type="button">Send test packet</button></div>
-        <div class="flow-stage">
-          <div class="flow-nodes">
-            <button class="flow-node" type="button" data-tip="Website form: a visitor asks for a quote, a booking, or a callback."><i>WEB</i><span>Website form</span><b class="node-count">0</b></button>
-            <button class="flow-node" type="button" data-tip="Google Form: the request lands in a form you control. No new software to learn."><i>FORM</i><span>Google Form</span><b class="node-count">0</b></button>
-            <button class="flow-node" type="button" data-tip="Google Sheet: where your data lives. You can still open and edit it like normal."><i>SHEET</i><span>Google Sheet</span><b class="node-count">0</b></button>
-            <button class="flow-node" type="button" data-tip="Automation: checks the new request and routes it to the right places, instantly."><i>AUTO</i><span>Automation</span><b class="node-count">0</b></button>
-            <div class="flow-branch">
-              <button class="flow-node" type="button" data-tip="Email alert: you hear about the new lead right away, wherever you are."><i>MAIL</i><span>Email alert to owner</span><b class="node-count">0</b></button>
-              <button class="flow-node" type="button" data-tip="Lead Tracker: the request appears on your dashboard, ready to work."><i>DASH</i><span>Lead Tracker</span><b class="node-count">0</b></button>
-              <button class="flow-node" type="button" data-tip="Auto-reply: the customer gets a quick confirmation that you received their message."><i>REPLY</i><span>Auto-reply to customer</span><b class="node-count">0</b></button>
-            </div>
-          </div>
-          <span class="packet" aria-hidden="true"></span>
-          <div class="flow-side"><h4>Live log</h4><ul class="flow-log mono"></ul><p class="flow-tip" aria-live="polite">Hover a node to see what it does.</p></div>
-        </div>
-      </article>
-
-      <article class="hud-panel flow reveal" data-flow="inventory">
-        <div class="flow-head"><div><span class="code mono">FLOW-02</span><h3>Inventory</h3></div><button class="btn btn-small send-packet" type="button">Send test packet</button></div>
-        <div class="flow-stage">
-          <div class="flow-nodes">
-            <button class="flow-node" type="button" data-tip="Sale logged: a sale, job, or stock count gets recorded once."><i>SALE</i><span>Sale logged</span><b class="node-count">0</b></button>
-            <button class="flow-node" type="button" data-tip="Sheet updates stock: quantities adjust themselves. No end-of-day recount."><i>SHEET</i><span>Sheet updates stock</span><b class="node-count">0</b></button>
-            <button class="flow-node" type="button" data-tip="Automation checks levels: every item is compared against its reorder point."><i>AUTO</i><span>Automation checks levels</span><b class="node-count">0</b></button>
-            <button class="flow-node" type="button" data-tip="Low-stock alert: you get warned before you run out, not after."><i>ALERT</i><span>Low-stock alert</span><b class="node-count">0</b></button>
-            <button class="flow-node" type="button" data-tip="Reorder list: a ready-to-use list builds itself for your next order."><i>LIST</i><span>Reorder list</span><b class="node-count">0</b></button>
-          </div>
-          <span class="packet" aria-hidden="true"></span>
-          <div class="flow-side"><h4>Live log</h4><ul class="flow-log mono"></ul><p class="flow-tip" aria-live="polite">Hover a node to see what it does.</p></div>
-        </div>
-      </article>
-
-      <article class="hud-panel flow reveal" data-flow="receipt">
-        <div class="flow-head"><div><span class="code mono">FLOW-03</span><h3>AI receipt reader</h3></div><button class="btn btn-small send-packet" type="button">Send test packet</button></div>
-        <div class="flow-stage">
-          <div class="flow-nodes">
-            <button class="flow-node" type="button" data-tip="Photo of receipt: snap a picture instead of saving paper in a shoebox."><i>PHOTO</i><span>Photo of receipt</span><b class="node-count">0</b></button>
-            <button class="flow-node" type="button" data-tip="AI reads it: the tool pulls the useful details out of the image."><i>AI</i><span>AI reads it</span><b class="node-count">0</b></button>
-            <button class="flow-node" type="button" data-tip="Fields filled: vendor, date, and amount, sorted and ready to check."><i>DATA</i><span>Fields filled</span><b class="node-count">0</b></button>
-            <button class="flow-node" type="button" data-tip="Expense sheet: every receipt lands in one organized sheet."><i>SHEET</i><span>Expense sheet</span><b class="node-count">0</b></button>
-            <button class="flow-node" type="button" data-tip="Monthly summary: totals by category, ready when you need them."><i>SUM</i><span>Monthly summary</span><b class="node-count">0</b></button>
-          </div>
-          <span class="packet" aria-hidden="true"></span>
-          <div class="flow-side"><h4>Live log</h4><ul class="flow-log mono"></ul><p class="flow-tip" aria-live="polite">Hover a node to see what it does.</p></div>
-        </div>
-      </article>
-
-      <article class="hud-panel network-panel reveal">
-        <div class="flow-head"><div><span class="code mono">NET-01 // Full network</span><h3>It all works together</h3></div><span class="demo-tag mono">DEMO DATA</span></div>
-        <canvas id="networkCanvas" aria-label="Animated network of tools that can connect: Google Forms, Sheets, Gmail, Calendar, Drive, dashboards, text alerts, and AI"></canvas>
-        <p class="demo-caption">Forms, Sheets, Gmail, Calendar, Drive, dashboards, text alerts, and AI, connected into one system.</p>
-      </article>
-    </section>
-
-    <!-- ================= PROCESS ================= -->
-    <section id="process" class="section">
-      <div class="section-head reveal">
-        <p class="eyebrow mono">MOD-06 // Process</p>
-        <h2 class="glitch">Simple from start to finish.</h2>
-      </div>
-      <ol class="process-line">
-        <li class="hud-panel step reveal"><span class="step-num mono">01</span><h3>Talk</h3><p>Tell us what is eating your time.</p></li>
-        <li class="hud-panel step reveal"><span class="step-num mono">02</span><h3>Map</h3><p>We sketch how your info should flow.</p></li>
-        <li class="hud-panel step reveal"><span class="step-num mono">03</span><h3>Build</h3><p>We build it on tools you already use, like Google.</p></li>
-        <li class="hud-panel step reveal"><span class="step-num mono">04</span><h3>Run</h3><p>You get a live dashboard and alerts. We keep it running.</p></li>
-      </ol>
-
-      <div class="why-grid">
-        <article class="hud-panel why reveal"><span class="code mono">WHY-01</span><h3>Local</h3><p>Based in Potsdam. We know North Country businesses.</p></article>
-        <article class="hud-panel why reveal"><span class="code mono">WHY-02</span><h3>Built on what you have</h3><p>Mostly Google tools you already use. No expensive new software to learn.</p></article>
-        <article class="hud-panel why reveal"><span class="code mono">WHY-03</span><h3>Made for you</h3><p>Every build fits your business, not a template.</p></article>
-      </div>
-      <p class="founder-line reveal">Built and run locally in Potsdam. A nod to SLIC, St. Lawrence Internet Connections, one of the region's early internet providers.</p>
-    </section>
-
-    <!-- ================= CONTACT ================= -->
-    <section id="contact" class="section">
-      <div class="section-head reveal">
-        <p class="eyebrow mono">MOD-07 // Contact</p>
-        <h2 class="glitch">Let's connect your business.</h2>
-        <p>Tell us what you would like to fix. The form opens your email app with the message ready to send.</p>
-      </div>
-      <div class="contact-grid">
-        <form id="contactForm" class="hud-panel contact-form reveal">
-          <span class="code mono">TX-01 // New message</span>
-          <label>Name <input name="name" autocomplete="name" required></label>
-          <label>Business <input name="business" autocomplete="organization"></label>
-          <label>Email <input name="email" type="email" autocomplete="email" required></label>
-          <label>What would you like to fix? <textarea name="message" rows="5" required placeholder="Example: I lose track of quote requests that come in by phone and email."></textarea></label>
-          <button class="btn btn-gold" type="submit">Send message</button>
-          <p id="formStatus" class="form-status mono" role="status" aria-live="polite"></p>
-        </form>
-        <aside class="hud-panel contact-card reveal" aria-label="Contact details">
-          <span class="code mono">DIRECT LINE</span>
-          <h3>Reach SLAIC Systems</h3>
-          <p><a href="mailto:slaic.hq@gmail.com">slaic.hq@gmail.com</a></p>
-          <p><a href="tel:+13152444155">(315) 244-4155</a></p>
-          <p>Serving St. Lawrence County and the North Country</p>
-          <p class="mono contact-coords">44.6698° N / 74.9813° W<br>POTSDAM, NY</p>
+      <div class="hero-frame">
+        <aside class="rail rail-left" aria-label="What SLAIC connects">
+          <p class="rail-label">The pieces</p>
+          <button class="rail-item" data-drawer="piece-forms"><span>Forms</span><small>where requests start</small></button>
+          <button class="rail-item" data-drawer="piece-sheets"><span>Sheets</span><small>where your data lives</small></button>
+          <button class="rail-item" data-drawer="piece-dashboards"><span>Dashboards</span><small>one clear view</small></button>
+          <button class="rail-item" data-drawer="piece-automation"><span>Automation</span><small>the busywork, handled</small></button>
+          <button class="rail-item" data-drawer="piece-alerts"><span>Alerts</span><small>only when it matters</small></button>
+          <button class="rail-item" data-drawer="piece-ai"><span>AI</span><small>reading and sorting</small></button>
+          <button class="rail-item rail-meta" data-drawer="service-area">
+            <span>Potsdam, NY</span><small>44.6698° N, 74.9813° W</small>
+          </button>
         </aside>
+
+        <div class="hero-center">
+          <div class="orb-wrap" id="orbWrap" role="button" tabindex="0" aria-label="The SLAIC orb. Activate to jump to the network view.">
+            <canvas id="orbCanvas" aria-hidden="true"></canvas>
+            <div class="node-labels" id="nodeLabels"></div>
+            <div class="orb-core" aria-hidden="true"><b>SLAIC</b><span>SYSTEMS</span></div>
+          </div>
+          <p class="kicker">St. Lawrence AI Connections</p>
+          <h1>Your business, connected.</h1>
+          <p class="hero-sub">Custom dashboards, trackers, and automations for North Country businesses. Stop chasing spreadsheets. See everything in one place.</p>
+          <div class="hero-actions">
+            <a class="btn btn-gold" href="#demos">See it in action</a>
+            <a class="btn btn-ghost" href="#contact">Start a conversation</a>
+          </div>
+          <p class="hero-hint">Everything on this page opens. Click a label, a card, a row.</p>
+        </div>
+
+        <aside class="rail rail-right" aria-label="Active connections and local time">
+          <p class="rail-label">Active connections</p>
+          <button class="rail-item" data-drawer="piece-forms"><span>Google Forms</span><small>intake</small></button>
+          <button class="rail-item" data-drawer="piece-sheets"><span>Google Sheets</span><small>records</small></button>
+          <button class="rail-item" data-drawer="net-gmail"><span>Gmail</span><small>alerts and replies</small></button>
+          <button class="rail-item" data-drawer="net-calendar"><span>Calendar</span><small>schedules</small></button>
+          <button class="rail-item" data-drawer="piece-dashboards"><span>Dashboard</span><small>your view</small></button>
+          <button class="rail-item" data-drawer="piece-ai"><span>AI tools</span><small>summaries</small></button>
+          <div class="rail-clock" aria-label="Current time in Potsdam">
+            <span id="hudClock">Potsdam time</span>
+            <small id="hudDate">North Country, NY</small>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- OUTCOMES -->
+    <section class="section" id="outcomes">
+      <p class="eyebrow">01 · What it does for you</p>
+      <h2>Built around your business, not your software.</h2>
+      <p class="lede">Six things a connected setup does for a local business. Click any module for the problem, the build, and a look at the matching demo.</p>
+      <div class="grid outcomes-grid">
+        <button class="card outcome" data-drawer="outcome-glance">
+          <span class="card-code">MOD-01</span><h3>See everything at a glance</h3>
+          <p>One live dashboard for sales, jobs, inventory, or leads, instead of five spreadsheets.</p>
+          <span class="card-more">Open module</span>
+        </button>
+        <button class="card outcome" data-drawer="outcome-leads">
+          <span class="card-code">MOD-02</span><h3>Never lose a lead</h3>
+          <p>Every inquiry is captured, tracked, and followed up on, automatically.</p>
+          <span class="card-more">Open module</span>
+        </button>
+        <button class="card outcome" data-drawer="outcome-busywork">
+          <span class="card-code">MOD-03</span><h3>Cut the busywork</h3>
+          <p>Forms fill your sheets. Sheets update your dashboards. Alerts reach you. No copy and paste.</p>
+          <span class="card-more">Open module</span>
+        </button>
+        <button class="card outcome" data-drawer="outcome-inventory">
+          <span class="card-code">MOD-04</span><h3>Know what is running low</h3>
+          <p>Inventory and supply trackers that warn you before you run out.</p>
+          <span class="card-more">Open module</span>
+        </button>
+        <button class="card outcome" data-drawer="outcome-alerts">
+          <span class="card-code">MOD-05</span><h3>The right alert at the right time</h3>
+          <p>Email or text alerts when something needs you, and silence when it does not.</p>
+          <span class="card-more">Open module</span>
+        </button>
+        <button class="card outcome" data-drawer="outcome-ai">
+          <span class="card-code">MOD-06</span><h3>AI that actually helps</h3>
+          <p>Smart tools that read receipts, sort requests, and summarize your week.</p>
+          <span class="card-more">Open module</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- DEMOS -->
+    <section class="section section-alt" id="demos">
+      <p class="eyebrow">02 · Live demos</p>
+      <h2>Don't take our word for it. Try it.</h2>
+      <p class="lede">Four working trackers, built the same way yours would be. Drag cards, search stock, mark jobs done, click anything for detail. Every panel runs on made-up data for fictional North Country businesses.</p>
+      <div class="demo-tabs" role="tablist" aria-label="Demo trackers">
+        <button role="tab" id="tab-leads" aria-selected="true" data-demo="leads" class="demo-tab active">Lead Tracker</button>
+        <button role="tab" id="tab-inventory" aria-selected="false" data-demo="inventory" class="demo-tab">Inventory Monitor</button>
+        <button role="tab" id="tab-jobs" aria-selected="false" data-demo="jobs" class="demo-tab">Job Board</button>
+        <button role="tab" id="tab-pulse" aria-selected="false" data-demo="pulse" class="demo-tab">Business Pulse</button>
+      </div>
+      <div id="demoStage"></div>
+    </section>
+
+    <!-- FLOWS -->
+    <section class="section" id="flows">
+      <p class="eyebrow">03 · Behind the scenes</p>
+      <h2>Here's what's happening behind the scenes.</h2>
+      <p class="lede">Your tools already hold the information. SLAIC wires them together so it moves on its own. Click any node or line to see what it does, or fire a test packet yourself.</p>
+      <div id="flowStage"></div>
+
+      <div class="network-panel" id="network">
+        <div class="panel-head">
+          <span class="card-code">NET-01</span><h3>The network view</h3><span class="demo-tag">DEMO DATA</span>
+        </div>
+        <canvas id="networkCanvas" aria-hidden="true"></canvas>
+        <div class="network-buttons" id="networkButtons" aria-label="Tools in the network"></div>
+        <p class="caption">Every tool you already use, connected into one system. Hover to see what connects to what. Click a tool for detail.</p>
+      </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section class="section section-alt" id="process">
+      <p class="eyebrow">04 · Process</p>
+      <h2>Simple from start to finish.</h2>
+      <p class="lede">Four steps. Click any step to see what happens and what we would need from you.</p>
+      <div class="grid steps-grid">
+        <button class="card step" data-drawer="step-talk"><span class="card-code">Step 01</span><h3>Talk</h3><p>Tell us what's eating your time.</p><span class="card-more">Open step</span></button>
+        <button class="card step" data-drawer="step-map"><span class="card-code">Step 02</span><h3>Map</h3><p>We sketch how your info should flow.</p><span class="card-more">Open step</span></button>
+        <button class="card step" data-drawer="step-build"><span class="card-code">Step 03</span><h3>Build</h3><p>We build it on tools you already use, like Google.</p><span class="card-more">Open step</span></button>
+        <button class="card step" data-drawer="step-run"><span class="card-code">Step 04</span><h3>Run</h3><p>You get a live dashboard and alerts. We keep it running.</p><span class="card-more">Open step</span></button>
+      </div>
+    </section>
+
+    <!-- WHY SLAIC -->
+    <section class="section" id="why">
+      <p class="eyebrow">05 · Why SLAIC</p>
+      <h2>Local. Practical. Made for you.</h2>
+      <div class="grid why-grid">
+        <button class="card why-card" data-drawer="why-local"><span class="card-code">Why-01</span><h3>Local</h3><p>Based in Potsdam. We know North Country businesses.</p><span class="card-more">Read more</span></button>
+        <button class="card why-card" data-drawer="why-tools"><span class="card-code">Why-02</span><h3>Built on what you have</h3><p>Mostly Google tools you already use. No expensive new software to learn.</p><span class="card-more">Read more</span></button>
+        <button class="card why-card" data-drawer="why-custom"><span class="card-code">Why-03</span><h3>Made for you</h3><p>Every build fits your business, not a template.</p><span class="card-more">Read more</span></button>
+      </div>
+      <button class="nod" data-drawer="slic-history">
+        Built and run locally in Potsdam. A nod to SLIC, St. Lawrence Internet Connections, one of the region's early internet providers. <span>Read the short history</span>
+      </button>
+    </section>
+
+    <!-- BLOG TEASER -->
+    <section class="section section-alt" id="blog">
+      <p class="eyebrow">06 · Notes</p>
+      <h2>From the blog.</h2>
+      <div class="grid blog-grid">
+        <a class="card blog-card" href="/blog/introducing-slaic-systems.html"><span class="card-code">Post</span><h3>Introducing SLAIC Systems</h3><p>AI tools for the North Country, and why we started here.</p><span class="card-more">Read post</span></a>
+        <a class="card blog-card" href="/blog/custom-dashboards-small-business.html"><span class="card-code">Post</span><h3>What a custom dashboard can do</h3><p>Your jobs, schedules, and key numbers in one place.</p><span class="card-more">Read post</span></a>
+        <a class="card blog-card" href="/blog/repetitive-tasks-to-automate.html"><span class="card-code">Post</span><h3>5 repetitive tasks to automate first</h3><p>Common time drains, and where automation pays off first.</p><span class="card-more">Read post</span></a>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section" id="contact">
+      <p class="eyebrow">07 · Contact</p>
+      <h2>Let's connect your business.</h2>
+      <div class="contact-grid">
+        <form class="panel contact-form" id="contactForm" novalidate>
+          <div class="panel-head"><span class="card-code">TX-01</span><h3>Open a channel</h3></div>
+          <p class="chip-label" id="chipLabel">What is this about?</p>
+          <div class="chips" role="group" aria-labelledby="chipLabel">
+            <button type="button" class="chip" data-topic="Dashboard">Dashboard</button>
+            <button type="button" class="chip" data-topic="Lead tracking">Lead tracking</button>
+            <button type="button" class="chip" data-topic="Inventory">Inventory</button>
+            <button type="button" class="chip" data-topic="Automation">Automation</button>
+            <button type="button" class="chip" data-topic="Not sure yet">Not sure yet</button>
+          </div>
+          <label>Name<input name="name" autocomplete="name" required placeholder="Your name"></label>
+          <label>Business<input name="business" autocomplete="organization" placeholder="Your business"></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label>What would you like to fix?<textarea name="message" id="contactMessage" rows="4" required placeholder="Tell us what is eating your time."></textarea></label>
+          <button class="btn btn-gold" type="submit" id="sendBtn">Send message</button>
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+        </form>
+        <div class="panel contact-info">
+          <div class="panel-head"><span class="card-code">TX-02</span><h3>Direct line</h3></div>
+          <p><span class="info-label">Email</span><a href="mailto:slaic.hq@gmail.com">slaic.hq@gmail.com</a></p>
+          <p><span class="info-label">Phone</span><a href="tel:+13152444155">(315) 244-4155</a></p>
+          <p><span class="info-label">Service area</span><button class="linklike" data-drawer="service-area">Serving St. Lawrence County and the North Country</button></p>
+          <p><span class="info-label">Base</span>Potsdam, NY · 44.6698° N, 74.9813° W</p>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <span>© <span id="year">2026</span> SLAIC Systems · St. Lawrence AI Connections · Potsdam, NY</span>
-    <span class="mono" id="footerClock">--:--:--</span>
-    <span class="mono nominal"><span class="dot green"></span>ALL SYSTEMS NOMINAL</span>
+    <div class="footer-inner">
+      <span>© <span id="year">2026</span> <a href="#top">SLAIC Systems</a> · St. Lawrence AI Connections · <button class="linklike" data-drawer="service-area">Potsdam, NY</button></span>
+      <nav aria-label="Footer">
+        <a href="#outcomes">Outcomes</a><a href="#demos">Demos</a><a href="#flows">How it works</a>
+        <a href="#process">Process</a><a href="/blog/">Blog</a><a href="#contact">Contact</a>
+        <a href="mailto:slaic.hq@gmail.com">slaic.hq@gmail.com</a><a href="tel:+13152444155">(315) 244-4155</a>
+      </nav>
+      <span class="footer-status"><span class="status-dot" aria-hidden="true"></span>All systems nominal · <span id="footerClock">Potsdam time</span></span>
+    </div>
   </footer>
 
+  <!-- DRAWER -->
+  <div class="drawer-scrim" id="drawerScrim" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <p class="drawer-kicker" id="drawerKicker">Detail</p>
+        <h2 id="drawerTitle">Detail</h2>
+      </div>
+      <span class="demo-tag" id="drawerTag" hidden>DEMO DATA</span>
+      <button class="drawer-close" id="drawerClose" aria-label="Close panel">×</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script defer src="js/main.js"></script>
   <script defer src="js/orb.js"></script>
   <script defer src="js/demos.js"></script>

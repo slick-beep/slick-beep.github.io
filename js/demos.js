@@ -1,380 +1,428 @@
-/* SLAIC Systems demos: lead tracker, inventory, job board, business pulse */
+/* SLAIC Systems Revision 2 demos: four interactive trackers with detail drawers */
 /* Section: DEMOS */
 (function () {
   'use strict';
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var $ = function (s, c) { return (c || document).querySelector(s); };
-  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
-  var money = function (n) { return '$' + Math.round(n).toLocaleString('en-US'); };
+  var stage = document.getElementById('demoStage');
+  if (!stage) return;
+  var S = window.SLAIC;
+  var money = function (n) { return '$' + n.toLocaleString('en-US'); };
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 
-  /* ================= DEMO TABS ================= */
-  var tabs = $$('.demo-tab');
-  function activateTab(tab, focus) {
-    tabs.forEach(function (t) {
-      var active = t === tab;
-      t.classList.toggle('is-active', active);
-      t.setAttribute('aria-selected', active ? 'true' : 'false');
-      var panel = document.getElementById('demo-' + t.getAttribute('data-demo'));
-      if (panel) {
-        panel.hidden = !active;
-        panel.classList.toggle('is-active', active);
-        if (active) panel.classList.add('in');
-      }
-    });
-    if (focus) tab.focus();
-    var name = tab.getAttribute('data-demo');
-    if (name === 'inventory') drawInvChart();
-    if (name === 'pulse') { runPulseCounts(); drawPulseChart(); }
-  }
-  tabs.forEach(function (tab, i) {
-    tab.addEventListener('click', function () { activateTab(tab, false); });
-    tab.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') activateTab(tabs[(i + 1) % tabs.length], true);
-      if (e.key === 'ArrowLeft') activateTab(tabs[(i - 1 + tabs.length) % tabs.length], true);
-    });
-  });
-
-  /* ================= DEMO 1: LEAD TRACKER ================= */
-  var stages = ['New', 'Contacted', 'Quoted', 'Booked'];
+  /* ---------- Data (fictional) ---------- */
   var leads = [
-    { id: 1, name: 'Wedding, 120 guests', detail: 'Raquette River venue', value: 4200, stage: 'New' },
-    { id: 2, name: 'Office lunch, 35 people', detail: 'Downtown Potsdam', value: 980, stage: 'New' },
-    { id: 3, name: 'Graduation party, 60 guests', detail: 'Canton', value: 1750, stage: 'Contacted' },
-    { id: 4, name: 'Reunion dinner, 80 guests', detail: 'Massena', value: 2600, stage: 'Contacted' },
-    { id: 5, name: 'Fire hall banquet', detail: 'Ogdensburg', value: 3100, stage: 'Quoted' },
-    { id: 6, name: 'Company picnic, 150 people', detail: 'Seaway shore', value: 3900, stage: 'Quoted' },
-    { id: 7, name: 'Anniversary dinner, 45 guests', detail: 'Potsdam', value: 1450, stage: 'Booked' },
-    { id: 8, name: 'Holiday party, 90 guests', detail: 'Canton', value: 2800, stage: 'Booked' }
+    { id: 1, name: 'Maple Street Office Party', contact: 'R. Alvarez', email: 'events@example.com', guests: 40, value: 1450, stage: 'New', source: 'Website form', when: 'Today, 9:12 AM', next: 'Call to confirm date and headcount', touches: [['Form received', 'Today, 9:12 AM'], ['Auto-reply sent', 'Today, 9:12 AM'], ['Owner alerted', 'Today, 9:13 AM']] },
+    { id: 2, name: 'Riverbend Wedding Shower', contact: 'J. Whitaker', email: 'j.whitaker@example.com', guests: 65, value: 2300, stage: 'New', source: 'Website form', when: 'Today, 7:48 AM', next: 'Send menu options', touches: [['Form received', 'Today, 7:48 AM'], ['Auto-reply sent', 'Today, 7:48 AM']] },
+    { id: 3, name: 'North Country Realty Lunch', contact: 'P. Donovan', email: 'office@example.com', guests: 22, value: 780, stage: 'Contacted', source: 'Phone', when: 'Yesterday', next: 'Follow up Thursday', touches: [['Call logged', 'Yesterday, 2:05 PM'], ['Menu emailed', 'Yesterday, 2:20 PM']] },
+    { id: 4, name: 'Harvest Festival Booth', contact: 'Town Committee', email: 'festival@example.com', guests: 300, value: 4200, stage: 'Contacted', source: 'Referral', when: 'Mon', next: 'Site visit Saturday', touches: [['Referral logged', 'Mon, 10:00 AM'], ['Intro call', 'Mon, 3:30 PM']] },
+    { id: 5, name: 'Graduation Party, Canton', contact: 'M. Chen', email: 'm.chen@example.com', guests: 55, value: 1875, stage: 'Quoted', source: 'Website form', when: 'Last week', next: 'Quote expires Friday', touches: [['Form received', 'Last Tue'], ['Quote sent', 'Last Wed'], ['Reminder scheduled', 'Friday']] },
+    { id: 6, name: 'Seaway Clinic Staff Dinner', contact: 'D. Okafor', email: 'admin@example.com', guests: 35, value: 1290, stage: 'Quoted', source: 'Repeat customer', when: 'Last week', next: 'Confirm final count', touches: [['Request logged', 'Last Mon'], ['Quote sent', 'Last Tue']] },
+    { id: 7, name: 'Lakeside Anniversary', contact: 'The Hartleys', email: 'hartley@example.com', guests: 48, value: 2100, stage: 'Booked', source: 'Website form', when: 'Booked', next: 'Final menu tasting', touches: [['Form received', '3 weeks ago'], ['Quote accepted', '2 weeks ago'], ['Deposit logged', '2 weeks ago']] },
+    { id: 8, name: 'Fire Department Banquet', contact: 'Chief R. Bouchard', email: 'banquet@example.com', guests: 90, value: 3150, stage: 'Booked', source: 'Phone', when: 'Booked', next: 'Confirm hall setup time', touches: [['Call logged', 'Last month'], ['Quote accepted', '3 weeks ago']] }
   ];
-  var nextLeadId = 9;
-  var testLeads = [
-    { name: 'Birthday brunch, 30 guests', detail: 'Potsdam', value: 860 },
-    { name: 'Team dinner, 25 people', detail: 'Canton', value: 720 },
-    { name: 'Fundraiser supper, 100 guests', detail: 'Massena', value: 2400 },
-    { name: 'Baby shower, 40 guests', detail: 'Ogdensburg', value: 1100 }
-  ];
-  var testLeadIdx = 0;
+  var stages = ['New', 'Contacted', 'Quoted', 'Booked'];
 
-  function renderLeads() {
-    stages.forEach(function (stage) {
-      var col = $('.pipe-col[data-stage="' + stage + '"]');
-      if (!col) return;
-      var box = $('.pipe-cards', col);
-      box.innerHTML = '';
-      var inStage = leads.filter(function (l) { return l.stage === stage; });
-      $('.pipe-count', col).textContent = String(inStage.length);
-      inStage.forEach(function (lead) {
-        var card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'lead-card';
-        card.draggable = true;
-        card.setAttribute('data-id', String(lead.id));
-        card.setAttribute('aria-label', lead.name + ', ' + money(lead.value) + ', stage ' + lead.stage + '. Activate to move forward.');
-        card.innerHTML = '<strong></strong><span></span><b></b>';
-        card.querySelector('strong').textContent = lead.name;
-        card.querySelector('span').textContent = lead.detail;
-        card.querySelector('b').textContent = money(lead.value);
-        card.addEventListener('click', function () {
-          var idx = stages.indexOf(lead.stage);
-          lead.stage = stages[Math.min(stages.length - 1, idx + 1)];
-          renderLeads();
-        });
-        card.addEventListener('dragstart', function (e) {
-          e.dataTransfer.setData('text/plain', String(lead.id));
-          e.dataTransfer.effectAllowed = 'move';
-        });
-        box.appendChild(card);
-      });
-    });
-    var total = leads.reduce(function (sum, l) { return sum + l.value; }, 0);
-    var booked = leads.filter(function (l) { return l.stage === 'Booked'; }).length;
-    var pct = leads.length ? Math.round((booked / leads.length) * 100) : 0;
-    var valueEl = $('#leadValue');
-    if (valueEl) valueEl.textContent = money(total);
-    var pctEl = $('#convPct');
-    if (pctEl) pctEl.textContent = pct + '%';
-    var ring = $('#convRing');
-    if (ring) ring.style.strokeDashoffset = String(214 - (214 * pct) / 100);
-  }
-  $$('.pipe-col').forEach(function (col) {
-    col.addEventListener('dragover', function (e) {
-      e.preventDefault();
-      col.classList.add('drag-over');
-    });
-    col.addEventListener('dragleave', function () { col.classList.remove('drag-over'); });
-    col.addEventListener('drop', function (e) {
-      e.preventDefault();
-      col.classList.remove('drag-over');
-      var id = Number(e.dataTransfer.getData('text/plain'));
-      var lead = leads.filter(function (l) { return l.id === id; })[0];
-      if (lead) {
-        lead.stage = col.getAttribute('data-stage');
-        renderLeads();
-      }
-    });
-  });
-  var addLeadBtn = $('#addLead');
-  if (addLeadBtn) {
-    addLeadBtn.addEventListener('click', function () {
-      var t = testLeads[testLeadIdx % testLeads.length];
-      testLeadIdx += 1;
-      leads.push({ id: nextLeadId, name: t.name, detail: t.detail, value: t.value, stage: 'New' });
-      nextLeadId += 1;
-      renderLeads();
-    });
-  }
-  renderLeads();
-
-  /* ================= DEMO 2: INVENTORY ================= */
   var inventory = [
-    { name: 'Deck screws, 5 lb box', qty: 42, max: 60, unit: 'boxes' },
-    { name: 'Snow shovels', qty: 9, max: 40, unit: 'in stock' },
-    { name: 'Furnace filters 16x25', qty: 4, max: 36, unit: 'in stock' },
-    { name: 'Work gloves, large', qty: 58, max: 72, unit: 'pairs' },
-    { name: 'Ice melt, 50 lb bag', qty: 13, max: 50, unit: 'bags' },
-    { name: 'LED bulbs, 4 pack', qty: 67, max: 80, unit: 'packs' },
-    { name: 'Pipe insulation, 6 ft', qty: 6, max: 44, unit: 'pieces' },
-    { name: 'Wood pellets, 40 lb bag', qty: 88, max: 120, unit: 'bags' }
+    { id: 1, name: 'Deck screws, 5 lb box', sku: 'HW-1042', stock: 64, cap: 80, reorder: 20, supplier: 'North Supply Co.', history: [80, 76, 71, 68, 64] },
+    { id: 2, name: 'Wood stove pellets, 40 lb', sku: 'HW-2210', stock: 18, cap: 120, reorder: 30, supplier: 'Adirondack Fuels', history: [110, 88, 64, 40, 18] },
+    { id: 3, name: 'Snow shovels', sku: 'HW-3305', stock: 9, cap: 60, reorder: 15, supplier: 'North Supply Co.', history: [55, 44, 31, 19, 9] },
+    { id: 4, name: 'Pipe insulation, 6 ft', sku: 'HW-1187', stock: 112, cap: 140, reorder: 35, supplier: 'Seaway Wholesale', history: [132, 128, 121, 116, 112] },
+    { id: 5, name: 'Work gloves, pairs', sku: 'HW-4090', stock: 27, cap: 90, reorder: 25, supplier: 'Seaway Wholesale', history: [84, 66, 51, 38, 27] },
+    { id: 6, name: 'LED bulbs, 4 pack', sku: 'HW-5521', stock: 88, cap: 100, reorder: 24, supplier: 'North Supply Co.', history: [96, 94, 91, 90, 88] },
+    { id: 7, name: 'Ice melt, 50 lb bag', sku: 'HW-2218', stock: 6, cap: 100, reorder: 25, supplier: 'Adirondack Fuels', history: [92, 70, 48, 25, 6] },
+    { id: 8, name: 'Garden hose, 50 ft', sku: 'HW-6102', stock: 41, cap: 50, reorder: 12, supplier: 'Seaway Wholesale', history: [48, 46, 44, 42, 41] }
   ];
-  function invState(item) {
-    var ratio = item.qty / item.max;
-    if (ratio <= 0.18) return 'crit';
-    if (ratio <= 0.35) return 'low';
-    return 'ok';
-  }
-  function renderInventory() {
-    var list = $('#invList');
-    if (!list) return;
-    var query = ($('#invSearch').value || '').toLowerCase();
-    var filter = $('#invFilter').value;
-    list.innerHTML = '';
-    var shown = 0;
-    inventory.forEach(function (item, idx) {
-      var state = invState(item);
-      if (query && item.name.toLowerCase().indexOf(query) === -1) return;
-      if (filter === 'low' && state === 'ok') return;
-      if (filter === 'ok' && state !== 'ok') return;
-      shown += 1;
-      var li = document.createElement('li');
-      li.className = 'inv-item';
-      var pct = Math.round((item.qty / item.max) * 100);
-      var label = state === 'crit' ? 'Reorder now' : (state === 'low' ? 'Running low' : 'Healthy');
-      li.innerHTML =
-        '<div class="inv-top"><strong></strong><span></span></div>' +
-        '<div class="stock-track"><div class="stock-fill ' + state + '" style="width:' + pct + '%"></div></div>' +
-        '<div class="inv-actions"><span class="inv-status ' + state + '">' + label + '</span>' +
-        '<button type="button" class="restock-btn">Restock</button></div>';
-      li.querySelector('strong').textContent = item.name;
-      li.querySelector('.inv-top span').textContent = item.qty + ' ' + item.unit;
-      li.querySelector('.restock-btn').addEventListener('click', function () {
-        inventory[idx].qty = inventory[idx].max;
-        renderInventory();
-      });
-      list.appendChild(li);
-    });
-    if (!shown) {
-      var empty = document.createElement('li');
-      empty.className = 'empty-note';
-      empty.textContent = 'No items match that search.';
-      list.appendChild(empty);
-    }
-    var alerts = $('#invAlerts');
-    alerts.innerHTML = '';
-    var lowItems = inventory.filter(function (item) { return invState(item) !== 'ok'; });
-    if (!lowItems.length) {
-      var clear = document.createElement('li');
-      clear.className = 'clear';
-      clear.textContent = 'All stock levels healthy. No reorders needed.';
-      alerts.appendChild(clear);
-    } else {
-      lowItems.forEach(function (item) {
-        var li = document.createElement('li');
-        if (invState(item) === 'crit') li.className = 'crit';
-        li.textContent = item.name + ': ' + item.qty + ' ' + item.unit + ' left. Add to reorder list.';
-        alerts.appendChild(li);
-      });
-    }
-  }
-  var invSearch = $('#invSearch');
-  var invFilter = $('#invFilter');
-  if (invSearch) invSearch.addEventListener('input', renderInventory);
-  if (invFilter) invFilter.addEventListener('change', renderInventory);
-  renderInventory();
+  var usage30 = [22, 25, 21, 28, 31, 29, 35, 33, 38, 36, 41, 39, 44, 47, 45, 50, 48, 53, 51, 56, 54, 59, 57, 62, 60, 65, 63, 68, 66, 71];
 
-  function lineChart(canvas, data, color, fill) {
-    if (!canvas || !canvas.getContext) return;
-    var ctx = canvas.getContext('2d');
-    var w = canvas.width, h = canvas.height;
-    var pad = 26;
-    var max = Math.max.apply(null, data) * 1.15;
-    var min = Math.min.apply(null, data) * 0.75;
-    var point = function (i) {
-      return {
-        x: pad + (i / (data.length - 1)) * (w - pad * 2),
-        y: h - pad - ((data[i] - min) / (max - min)) * (h - pad * 2)
-      };
-    };
-    function draw(progress) {
-      ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = 'rgba(90,200,255,.16)';
-      ctx.lineWidth = 1;
-      for (var g = 0; g < 4; g += 1) {
-        var gy = pad + (g / 3) * (h - pad * 2);
-        ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(w - pad, gy); ctx.stroke();
-      }
-      var n = Math.max(2, Math.floor(data.length * progress));
-      ctx.beginPath();
-      for (var i = 0; i < n; i += 1) {
-        var p = point(i);
-        if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
-      }
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2.5;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 9;
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-      if (fill) {
-        var last = point(n - 1);
-        ctx.lineTo(last.x, h - pad);
-        ctx.lineTo(pad, h - pad);
-        ctx.closePath();
-        ctx.fillStyle = fill;
-        ctx.fill();
-      }
-      for (var d = 0; d < n; d += 1) {
-        var dp = point(d);
-        ctx.beginPath(); ctx.arc(dp.x, dp.y, 3, 0, Math.PI * 2);
-        ctx.fillStyle = '#a8ecff'; ctx.fill();
-      }
-    }
-    if (reduced) { draw(1); return; }
-    var start = null;
-    var step = function (t) {
-      if (!start) start = t;
-      var p = Math.min(1, (t - start) / 1100);
-      draw(p);
-      if (p < 1) window.requestAnimationFrame(step);
-    };
-    window.requestAnimationFrame(step);
-  }
-  function drawInvChart() {
-    lineChart($('#invChart'),
-      [22, 26, 24, 31, 29, 35, 33, 39, 36, 42, 40, 46, 44, 49],
-      '#3dffa2', 'rgba(61,255,162,.10)');
-  }
-
-  /* ================= DEMO 3: JOB BOARD ================= */
-  var days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  var jobStatuses = ['Scheduled', 'In progress', 'Done'];
   var jobs = [
-    { day: 'Mon', title: 'Brake pads and rotors', detail: 'Pickup truck, bay 1', status: 'Done' },
-    { day: 'Mon', title: 'State inspection', detail: 'Sedan, bay 2', status: 'Done' },
-    { day: 'Tue', title: 'Snow tires, mount and balance', detail: 'SUV, bay 1', status: 'In progress' },
-    { day: 'Tue', title: 'Battery replacement', detail: 'Minivan, bay 2', status: 'Scheduled' },
-    { day: 'Wed', title: 'Exhaust repair', detail: 'Pickup truck, bay 1', status: 'Scheduled' },
-    { day: 'Wed', title: 'Oil change and rotation', detail: 'Sedan, bay 2', status: 'Scheduled' },
-    { day: 'Thu', title: 'Wheel alignment', detail: 'SUV, alignment rack', status: 'Scheduled' },
-    { day: 'Fri', title: 'Starter motor', detail: 'Work van, bay 1', status: 'Scheduled' },
-    { day: 'Sat', title: 'Tire repair, walk-in', detail: 'Hatchback, bay 2', status: 'Scheduled' }
+    { id: 1, title: 'Brake pads and rotors', vehicle: '2019 pickup, fleet unit 4', customer: 'Town Highway Dept.', day: 'Mon', status: 'Done', items: ['Front pads', 'Front rotors', 'Brake fluid check'], timeline: [['Booked', 'Last Fri'], ['Parts ordered', 'Last Fri'], ['Work completed', 'Mon, 11:40 AM'], ['Customer notified', 'Mon, 11:45 AM']] },
+    { id: 2, title: 'Winter tire changeover', vehicle: '2021 SUV', customer: 'S. Tremblay', day: 'Tue', status: 'Done', items: ['Swap 4 tires', 'Torque check', 'Pressure set'], timeline: [['Booked', 'Last week'], ['Work completed', 'Tue, 9:20 AM']] },
+    { id: 3, title: 'Alternator replacement', vehicle: '2017 sedan', customer: 'K. Murphy', day: 'Wed', status: 'In progress', items: ['Alternator', 'Serpentine belt', 'Battery test'], timeline: [['Booked', 'Mon'], ['Diagnosed', 'Wed, 8:15 AM'], ['Part on the way', 'Wed, 9:02 AM']] },
+    { id: 4, title: 'State inspection', vehicle: '2020 wagon', customer: 'L. Gagnon', day: 'Thu', status: 'Booked', items: ['Inspection', 'Wiper blades'], timeline: [['Booked', 'Tue'], ['Reminder scheduled', 'Thu, 8:00 AM']] },
+    { id: 5, title: 'Exhaust repair', vehicle: '2016 pickup', customer: 'Farm account, Route 11', day: 'Thu', status: 'Booked', items: ['Muffler', 'Tailpipe section', 'Hangers'], timeline: [['Booked', 'Wed'], ['Parts confirmed', 'Wed']] },
+    { id: 6, title: 'Oil change and rotation', vehicle: '2022 crossover', customer: 'A. Nguyen', day: 'Fri', status: 'Booked', items: ['Full synthetic oil', 'Filter', 'Tire rotation'], timeline: [['Booked', 'Wed']] }
   ];
-  var activeDay = 'Mon';
-  function renderJobs() {
-    var strip = $('#weekStrip');
-    strip.innerHTML = '';
-    days.forEach(function (day) {
-      var count = jobs.filter(function (j) { return j.day === day; }).length;
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'day-btn' + (day === activeDay ? ' is-active' : '');
-      btn.setAttribute('aria-pressed', day === activeDay ? 'true' : 'false');
-      btn.innerHTML = day + '<small>' + count + (count === 1 ? ' job' : ' jobs') + '</small>';
-      btn.addEventListener('click', function () { activeDay = day; renderJobs(); });
-      strip.appendChild(btn);
-    });
-    var list = $('#jobList');
-    list.innerHTML = '';
-    var dayJobs = jobs.filter(function (j) { return j.day === activeDay; });
-    if (!dayJobs.length) {
-      var empty = document.createElement('div');
-      empty.className = 'empty-note';
-      empty.textContent = 'No jobs booked for ' + activeDay + '. Open bay time.';
-      list.appendChild(empty);
-    }
-    dayJobs.forEach(function (job) {
-      var card = document.createElement('div');
-      card.className = 'job-card';
-      var chipClass = job.status === 'Done' ? 'chip-done' : (job.status === 'In progress' ? 'chip-inprogress' : 'chip-scheduled');
-      card.innerHTML = '<strong></strong><span></span>' +
-        '<button type="button" class="status-chip ' + chipClass + '"></button>';
-      card.querySelector('strong').textContent = job.title;
-      card.querySelector('span').textContent = job.detail;
-      var chip = card.querySelector('.status-chip');
-      chip.textContent = job.status;
-      chip.setAttribute('aria-label', job.title + ' status ' + job.status + '. Activate to advance.');
-      chip.addEventListener('click', function () {
-        var idx = jobStatuses.indexOf(job.status);
-        job.status = jobStatuses[(idx + 1) % jobStatuses.length];
-        renderJobs();
-      });
-      list.appendChild(card);
-    });
-    $('#jobsDone').textContent = String(jobs.filter(function (j) { return j.status === 'Done'; }).length);
-    $('#jobsTotal').textContent = String(jobs.length);
-  }
-  renderJobs();
+  var jobStatuses = ['Booked', 'In progress', 'Done'];
 
-  /* ================= DEMO 4: BUSINESS PULSE ================= */
-  var pulseBoost = 0;
-  function countUp(el) {
-    var target = Number(el.getAttribute('data-count')) + (el.getAttribute('data-prefix') === '$' && Number(el.getAttribute('data-count')) > 1000 ? pulseBoost : 0);
-    var prefix = el.getAttribute('data-prefix') || '';
-    var decimals = Number(el.getAttribute('data-decimals') || 0);
-    var format = function (v) {
-      return prefix + v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-    };
-    if (reduced) { el.textContent = format(target); return; }
-    var start = null;
-    var step = function (t) {
-      if (!start) start = t;
-      var p = Math.min(1, (t - start) / 1300);
-      var eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = format(target * eased);
-      if (p < 1) window.requestAnimationFrame(step);
-    };
-    window.requestAnimationFrame(step);
+  var pulseDays = [
+    { day: 'Mon', revenue: 1180, orders: 64 }, { day: 'Tue', revenue: 1245, orders: 69 },
+    { day: 'Wed', revenue: 1310, orders: 72 }, { day: 'Thu', revenue: 1425, orders: 78 },
+    { day: 'Fri', revenue: 1890, orders: 101 }, { day: 'Sat', revenue: 2240, orders: 118 },
+    { day: 'Sun', revenue: 1560, orders: 84 }
+  ];
+
+  /* ---------- Helpers ---------- */
+  function frame(code, title, sub, body, flow, flowLabel) {
+    return '<div class="panel-head"><span class="card-code">' + code + '</span><h3>' + title + '</h3><span class="demo-tag">DEMO DATA</span></div>' +
+      '<p class="demo-sub">' + sub + '</p>' + body +
+      '<div class="demo-foot"><button class="how-built" data-goto-flow="' + flow + '">' + flowLabel + '</button>' +
+      '<span class="caption" style="margin:0">Built from a Google Form and a Google Sheet. Updates live.</span></div>';
   }
-  function runPulseCounts() {
-    $$('#demo-pulse [data-count]').forEach(countUp);
+  function lineChart(values, labels, idPrefix, fmt) {
+    var w = 720, h = 220, pad = 34;
+    var max = Math.max.apply(null, values) * 1.15, min = Math.min.apply(null, values) * 0.8;
+    var pts = values.map(function (v, i) {
+      var x = pad + i * (w - pad * 2) / (values.length - 1);
+      var y = h - pad - (v - min) / (max - min) * (h - pad * 2);
+      return [x, y];
+    });
+    var line = pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+    var circles = pts.map(function (p, i) {
+      return '<circle class="chart-pt" data-chart-point="' + idPrefix + '-' + i + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="7" tabindex="0" role="button" aria-label="' + labels[i] + ': ' + fmt(values[i]) + '. Activate for records."><title>' + labels[i] + ': ' + fmt(values[i]) + '</title></circle>';
+    }).join('');
+    var texts = pts.map(function (p, i) {
+      if (values.length > 10 && i % 5 !== 0 && i !== values.length - 1) return '';
+      return '<text x="' + p[0].toFixed(1) + '" y="' + (h - 8) + '" fill="#8fb0c4" font-size="12" text-anchor="middle">' + labels[i] + '</text>';
+    }).join('');
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Line chart">' +
+      '<polygon class="chart-area" points="' + pad + ',' + (h - pad) + ' ' + line + ' ' + (w - pad) + ',' + (h - pad) + '"/>' +
+      '<polyline class="chart-line" points="' + line + '"/>' + circles + texts + '</svg>';
   }
-  function drawPulseChart() {
-    var base = [1180, 1240, 1090, 1320, 1480, 1710, 1640, 1290, 1360, 1420, 1550, 1830, 1760, 1590];
-    var data = base.map(function (v, i) { return v + (pulseBoost ? (i > 9 ? pulseBoost / 8 : pulseBoost / 30) : 0); });
-    lineChart($('#pulseChart'), data, '#3cd4ff', 'rgba(60,212,255,.12)');
+
+  /* ---------- Lead Tracker ---------- */
+  function leadStats() {
+    var total = leads.reduce(function (a, l) { return a + l.value; }, 0);
+    var booked = leads.filter(function (l) { return l.stage === 'Booked'; }).length;
+    return { total: total, booked: booked, conv: Math.round(booked / leads.length * 100) };
   }
-  var heat = $('#heatMap');
-  if (heat) {
-    var pattern = [
-      0, 0, 1, 2, 3, 3, 2, 1,
-      0, 1, 2, 3, 4, 4, 3, 2,
-      0, 1, 2, 3, 4, 3, 2, 1,
-      0, 0, 1, 2, 3, 4, 4, 2,
-      1, 1, 2, 3, 4, 4, 3, 2,
-      1, 2, 3, 4, 4, 3, 2, 1,
-      0, 0, 1, 2, 2, 2, 1, 0
-    ];
-    pattern.forEach(function (level) {
-      var cell = document.createElement('i');
-      if (level) cell.className = 'h' + level;
-      heat.appendChild(cell);
+  function renderLeads() {
+    var st = leadStats();
+    var cols = stages.map(function (stage) {
+      var cards = leads.filter(function (l) { return l.stage === stage; }).map(function (l) {
+        var idx = stages.indexOf(stage);
+        return '<article class="lead-card" draggable="true" data-lead="' + l.id + '" tabindex="0" role="button" aria-label="Lead ' + esc(l.name) + ', open detail">' +
+          '<b>' + esc(l.name) + '</b><small>' + esc(l.contact) + ' · ' + l.guests + ' guests</small>' +
+          '<span class="amt">' + money(l.value) + '</span><small>' + esc(l.source) + ' · ' + esc(l.when) + '</small>' +
+          '<div class="lead-move">' +
+          (idx > 0 ? '<button data-move="' + l.id + ':-1" aria-label="Move back">Back</button>' : '') +
+          (idx < stages.length - 1 ? '<button data-move="' + l.id + ':1" aria-label="Move forward">Advance</button>' : '') +
+          '</div></article>';
+      }).join('');
+      return '<div class="pipe-col" data-col="' + stage + '"><h4>' + stage + '<span>' +
+        leads.filter(function (l) { return l.stage === stage; }).length + '</span></h4>' + (cards || '<p class="caption">No leads here.</p>') + '</div>';
+    }).join('');
+    var circ = 2 * Math.PI * 40;
+    return frame('DEMO-01', 'Lead Tracker · Seaway Diner Catering',
+      'Every catering inquiry in one pipeline. Drag a card, use Advance, or click a card for the full lead detail.',
+      '<div class="stat-row">' +
+      '<div class="stat"><b id="leadValue">' + money(st.total) + '</b><span>Pipeline value this month</span></div>' +
+      '<div class="stat ring-wrap"><svg class="ring" viewBox="0 0 92 92" aria-hidden="true"><circle class="ring-bg" cx="46" cy="46" r="40"/><circle class="ring-fg" cx="46" cy="46" r="40" stroke-dasharray="' + circ + '" stroke-dashoffset="' + (circ * (1 - st.conv / 100)) + '"/></svg>' +
+      '<span><b style="color:var(--gold);font-size:1.7rem">' + st.conv + '%</b><br>Booked conversion</span></div>' +
+      '<div class="stat"><b>' + leads.length + '</b><span>Open and booked leads</span></div></div>' +
+      '<div class="demo-tools"><button class="btn btn-ghost btn-small" id="addLead">Simulate a new inquiry</button></div>' +
+      '<div class="pipeline">' + cols + '</div>',
+      'flow-inquiry', 'How this is built: see the inquiry flow');
+  }
+  function registerLeadDrawers() {
+    leads.forEach(function (l) {
+      S.registerDrawer('lead-' + l.id, function () {
+        return { kicker: 'Lead detail · Seaway Diner Catering', title: l.name, demo: true,
+          html: '<dl class="kv"><dt>Contact</dt><dd>' + esc(l.contact) + '</dd><dt>Email</dt><dd>' + esc(l.email) + '</dd>' +
+            '<dt>Guests</dt><dd>' + l.guests + '</dd><dt>Value</dt><dd><span class="gold-num">' + money(l.value) + '</span></dd>' +
+            '<dt>Stage</dt><dd>' + l.stage + '</dd><dt>Source</dt><dd>' + esc(l.source) + '</dd><dt>Next step</dt><dd>' + esc(l.next) + '</dd></dl>' +
+            '<h3>Timeline of touches</h3><ul class="timeline">' +
+            l.touches.map(function (t) { return '<li><b>' + esc(t[0]) + '</b><small>' + esc(t[1]) + '</small></li>'; }).join('') + '</ul>' +
+            '<button class="btn btn-gold btn-small" data-talk="Lead tracking">Talk about this</button>' };
+      });
     });
   }
-  var pulseBtn = $('#pulseRefresh');
-  if (pulseBtn) {
-    pulseBtn.addEventListener('click', function () {
-      pulseBoost += 1240;
-      runPulseCounts();
-      drawPulseChart();
+
+  /* ---------- Inventory ---------- */
+  function stockState(item) {
+    if (item.stock <= item.reorder / 2) return ['crit', 'Critical'];
+    if (item.stock <= item.reorder) return ['low', 'Low'];
+    return ['ok', 'In stock'];
+  }
+  function renderInventory(filter) {
+    filter = (filter || '').toLowerCase();
+    var rows = inventory.filter(function (i) { return !filter || i.name.toLowerCase().indexOf(filter) !== -1 || i.sku.toLowerCase().indexOf(filter) !== -1; })
+      .map(function (i) {
+        var st = stockState(i);
+        var pct = Math.min(100, Math.round(i.stock / i.cap * 100));
+        return '<button class="inv-row" data-item="' + i.id + '" aria-label="' + esc(i.name) + ', open item detail">' +
+          '<span><b>' + esc(i.name) + '</b><small>' + i.sku + ' · ' + esc(i.supplier) + '</small></span>' +
+          '<span class="stock-bar"><i class="' + st[0] + '" style="width:' + pct + '%"></i></span>' +
+          '<span><b>' + i.stock + '</b> <small style="display:inline">in stock</small></span>' +
+          '<span class="chip-status ' + st[0] + '">' + st[1] + '</span></button>';
+      }).join('');
+    var alerts = inventory.filter(function (i) { return stockState(i)[0] !== 'ok'; })
+      .map(function (i) { return '<li><b style="color:var(--text)">' + esc(i.name) + '</b>: ' + i.stock + ' left, reorder point ' + i.reorder + '. Supplier: ' + esc(i.supplier) + '.</li>'; }).join('');
+    var labels = usage30.map(function (_, i) { return 'Day ' + (i + 1); });
+    return frame('DEMO-02', 'Inventory Monitor · Raquette Valley Hardware',
+      'Stock bars turn amber, then red, before you run out. Search the shelves or click any item for its history.',
+      '<div class="demo-tools"><input id="invSearch" type="search" placeholder="Search items or SKU" aria-label="Search inventory" value="' + esc(filter) + '">' +
+      '<span class="caption" style="margin:0">' + inventory.filter(function (i) { return stockState(i)[0] !== 'ok'; }).length + ' items need attention</span></div>' +
+      '<div id="invList">' + (rows || '<p class="caption">No items match that search.</p>') + '</div>' +
+      '<div class="alert-feed"><h4>Reorder alerts <span class="demo-tag">DEMO DATA</span></h4><ul>' + alerts + '</ul></div>' +
+      '<div class="chart-box"><h4>30-day usage, all items <span class="demo-tag">DEMO DATA</span></h4>' +
+      lineChart(usage30, labels, 'usage', function (v) { return v + ' units'; }) +
+      '<p class="caption">Click a point for that day\u2019s records.</p></div>',
+      'flow-inventory', 'How this is built: see the inventory flow');
+  }
+  function registerItemDrawers() {
+    inventory.forEach(function (i) {
+      S.registerDrawer('item-' + i.id, function () {
+        var st = stockState(i);
+        return { kicker: 'Item detail · Raquette Valley Hardware', title: i.name, demo: true,
+          html: '<dl class="kv"><dt>SKU</dt><dd>' + i.sku + '</dd><dt>In stock</dt><dd><span class="gold-num">' + i.stock + '</span> of ' + i.cap + '</dd>' +
+            '<dt>Reorder point</dt><dd>' + i.reorder + '</dd><dt>Status</dt><dd>' + st[1] + '</dd><dt>Supplier</dt><dd>' + esc(i.supplier) + '</dd></dl>' +
+            '<h3>Stock history</h3><div class="chart-box" style="margin:0">' +
+            lineChart(i.history, ['4 wks ago', '3 wks', '2 wks', 'Last wk', 'Now'], 'hist-' + i.id, function (v) { return v + ' in stock'; }) + '</div>' +
+            '<button class="btn btn-gold btn-small" data-reorder="' + i.id + '">Add to reorder list</button>' +
+            '<div id="reorderNote"></div>' };
+      });
+    });
+    usage30.forEach(function (v, idx) {
+      S.registerDrawer('usage-' + idx, { kicker: 'Usage records', title: 'Day ' + (idx + 1) + ' usage', demo: true,
+        html: '<p><span class="gold-num">' + v + ' units</span> moved across all tracked items.</p>' +
+          '<ul><li>Fastest mover: wood stove pellets</li><li>Second: ice melt</li><li>Stock sheet updated automatically after each sale</li></ul>' +
+          '<button class="btn btn-gold btn-small" data-talk="Inventory">Talk about this</button>' });
     });
   }
+
+  /* ---------- Jobs ---------- */
+  function renderJobs() {
+    var done = jobs.filter(function (j) { return j.status === 'Done'; }).length;
+    var days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (d) {
+      var n = jobs.filter(function (j) { return j.day === d; }).length;
+      return '<button class="day-cell' + (d === 'Wed' ? ' today' : '') + '" data-day="' + d + '"><b>' + d + '</b><small>' + n + (n === 1 ? ' job' : ' jobs') + '</small></button>';
+    }).join('');
+    var cards = jobs.map(function (j) {
+      return '<article class="job-card" data-job="' + j.id + '" tabindex="0" role="button" aria-label="Job ' + esc(j.title) + ', open detail">' +
+        '<span><b>' + esc(j.title) + '</b><small>' + esc(j.vehicle) + ' · ' + esc(j.customer) + '</small><small>' + j.day + '</small></span>' +
+        '<span class="job-actions"><span class="chip-status ' + (j.status === 'Done' ? 'ok' : j.status === 'In progress' ? 'low' : '') + '">' + j.status + '</span>' +
+        (j.status !== 'Done' ? '<button data-advance-job="' + j.id + '">Advance</button>' : '') + '</span></article>';
+    }).join('');
+    return frame('DEMO-03', 'Job Board · Grasse River Auto',
+      'The week at a glance. Click a job for detail, or advance its status and watch the count move.',
+      '<div class="stat-row"><div class="stat"><b id="jobsDone">' + done + '</b><span>Jobs completed this week</span></div>' +
+      '<div class="stat"><b>' + jobs.length + '</b><span>Jobs on the board</span></div>' +
+      '<div class="stat"><b>' + jobs.filter(function (j) { return j.status === 'In progress'; }).length + '</b><span>In the bay now</span></div></div>' +
+      '<div class="week-strip">' + days + '</div><div id="jobList">' + cards + '</div>',
+      'flow-inquiry', 'How this is built: see the inquiry flow');
+  }
+  function registerJobDrawers() {
+    jobs.forEach(function (j) {
+      S.registerDrawer('job-' + j.id, function () {
+        return { kicker: 'Job detail · Grasse River Auto', title: j.title, demo: true,
+          html: '<dl class="kv"><dt>Vehicle</dt><dd>' + esc(j.vehicle) + '</dd><dt>Customer</dt><dd>' + esc(j.customer) + '</dd>' +
+            '<dt>Day</dt><dd>' + j.day + '</dd><dt>Status</dt><dd>' + j.status + '</dd></dl>' +
+            '<h3>Work items</h3><ul>' + j.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' +
+            '<h3>Status timeline</h3><ul class="timeline">' +
+            j.timeline.map(function (t) { return '<li><b>' + esc(t[0]) + '</b><small>' + esc(t[1]) + '</small></li>'; }).join('') + '</ul>' +
+            '<button class="btn btn-gold btn-small" data-talk="Dashboard">Talk about this</button>' };
+      });
+    });
+    ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(function (d) {
+      S.registerDrawer('day-' + d.toLowerCase(), function () {
+        var dayJobs = jobs.filter(function (j) { return j.day === d; });
+        return { kicker: 'Job board · Grasse River Auto', title: d + ' at the shop', demo: true,
+          html: dayJobs.length ? '<ul>' + dayJobs.map(function (j) { return '<li><b style="color:var(--text)">' + esc(j.title) + '</b>, ' + esc(j.vehicle) + ' (' + j.status + ')</li>'; }).join('') + '</ul>'
+            : '<p>No jobs booked this day. The board would flag the open bay time for walk-ins.</p>' };
+      });
+    });
+  }
+
+  /* ---------- Pulse ---------- */
+  function renderPulse() {
+    var revenue = pulseDays.reduce(function (a, d) { return a + d.revenue; }, 0);
+    var orders = pulseDays.reduce(function (a, d) { return a + d.orders; }, 0);
+    var avg = revenue / orders;
+    var heat = '';
+    for (var r = 0; r < 4; r++) {
+      for (var c = 0; c < 12; c++) {
+        var v = Math.round(Math.abs(Math.sin(c * 0.55 + r)) * 4 * (c > 3 && c < 9 ? 1 : 0.45));
+        heat += '<i class="h' + Math.min(4, v) + '" title="' + (7 + c) + ':00, ' + ['quiet', 'light', 'steady', 'busy', 'peak'][Math.min(4, v)] + '"></i>';
+      }
+    }
+    return frame('DEMO-04', 'Business Pulse · North Country General Store',
+      'The week in three numbers, a revenue chart, and the hours that matter. Click a tile or a chart point for the breakdown.',
+      '<div class="stat-row">' +
+      '<button class="stat" data-kpi="revenue"><b id="kpiRevenue">' + money(revenue) + '</b><span>Revenue this week</span></button>' +
+      '<button class="stat" data-kpi="orders"><b id="kpiOrders">' + orders + '</b><span>Orders this week</span></button>' +
+      '<button class="stat" data-kpi="ticket"><b id="kpiTicket">$' + avg.toFixed(2) + '</b><span>Average ticket</span></button></div>' +
+      '<div class="chart-box"><h4>Revenue by day <span class="demo-tag">DEMO DATA</span></h4>' +
+      lineChart(pulseDays.map(function (d) { return d.revenue; }), pulseDays.map(function (d) { return d.day; }), 'pulse', money) +
+      '<p class="caption">Click a point for that day\u2019s records.</p></div>' +
+      '<div class="chart-box"><h4>Busiest hours <span class="demo-tag">DEMO DATA</span></h4><div class="heat">' + heat + '</div>' +
+      '<div class="heat-labels"><span>7 AM</span><span>Noon</span><span>6 PM</span></div></div>',
+      'flow-receipt', 'How this is built: see the receipt flow');
+  }
+  function registerPulseDrawers() {
+    var revenue = pulseDays.reduce(function (a, d) { return a + d.revenue; }, 0);
+    var orders = pulseDays.reduce(function (a, d) { return a + d.orders; }, 0);
+    S.registerDrawer('kpi-revenue', { kicker: 'Business Pulse breakdown', title: 'Revenue this week', demo: true,
+      html: '<p><span class="gold-num">' + money(revenue) + '</span> across seven days.</p><h3>By day</h3><ul>' +
+        pulseDays.map(function (d) { return '<li>' + d.day + ': ' + money(d.revenue) + '</li>'; }).join('') + '</ul>' +
+        '<h3>By category</h3><ul><li>Grocery staples: 46%</li><li>Hardware and seasonal: 31%</li><li>Deli and coffee: 23%</li></ul>' +
+        '<button class="btn btn-gold btn-small" data-talk="Dashboard">Talk about this</button>' });
+    S.registerDrawer('kpi-orders', { kicker: 'Business Pulse breakdown', title: 'Orders this week', demo: true,
+      html: '<p><span class="gold-num">' + orders + ' orders</span>, peaking Saturday.</p><ul>' +
+        pulseDays.map(function (d) { return '<li>' + d.day + ': ' + d.orders + ' orders</li>'; }).join('') + '</ul>' +
+        '<button class="btn btn-gold btn-small" data-talk="Dashboard">Talk about this</button>' });
+    S.registerDrawer('kpi-ticket', { kicker: 'Business Pulse breakdown', title: 'Average ticket', demo: true,
+      html: '<p><span class="gold-num">$' + (revenue / orders).toFixed(2) + '</span> per order this week.</p>' +
+        '<p>Weekend tickets run higher, mostly seasonal and hardware items. The dashboard flags the mix so staffing and stock match the day.</p>' +
+        '<button class="btn btn-gold btn-small" data-talk="Dashboard">Talk about this</button>' });
+    pulseDays.forEach(function (d, i) {
+      S.registerDrawer('pulse-' + i, { kicker: 'Daily records', title: d.day + ' at the store', demo: true,
+        html: '<dl class="kv"><dt>Revenue</dt><dd><span class="gold-num">' + money(d.revenue) + '</span></dd><dt>Orders</dt><dd>' + d.orders + '</dd>' +
+          '<dt>Avg ticket</dt><dd>$' + (d.revenue / d.orders).toFixed(2) + '</dd></dl>' +
+          '<p>Records like these roll up from the sales sheet automatically. No end-of-day tally by hand.</p>' +
+          '<button class="btn btn-gold btn-small" data-talk="Dashboard">Talk about this</button>' });
+    });
+  }
+
+  /* ---------- Stage and tabs ---------- */
+  var renderers = { leads: renderLeads, inventory: function () { return renderInventory(''); }, jobs: renderJobs, pulse: renderPulse };
+  var counted = {};
+  function showDemo(name) {
+    document.querySelectorAll('.demo-tab').forEach(function (tab) {
+      var active = tab.getAttribute('data-demo') === name;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    stage.innerHTML = '<div class="demo-frame" role="tabpanel" aria-label="' + name + ' demo">' + renderers[name]() + '</div>';
+    bindDemo(name);
+    if (!counted[name]) {
+      counted[name] = true;
+      /* Charts draw in once, first time the demo is shown */
+      if (!S.reducedMotion && stage.querySelector('.chart-line')) {
+        stage.querySelectorAll('.chart-line').forEach(function (line) {
+          var len = 2400;
+          line.style.strokeDasharray = len;
+          line.style.strokeDashoffset = len;
+          requestAnimationFrame(function () {
+            line.style.transition = 'stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)';
+            line.style.strokeDashoffset = '0';
+            setTimeout(function () { line.style.strokeDasharray = 'none'; line.style.transition = ''; }, 1100);
+          });
+        });
+      }
+      if (name === 'leads') { var el = document.getElementById('leadValue'); if (el) S.countWhenVisible(el, leadStats().total, { prefix: '$' }); }
+      if (name === 'pulse') {
+        var rev = pulseDays.reduce(function (a, d) { return a + d.revenue; }, 0);
+        var ord = pulseDays.reduce(function (a, d) { return a + d.orders; }, 0);
+        var r = document.getElementById('kpiRevenue'), o = document.getElementById('kpiOrders'), t = document.getElementById('kpiTicket');
+        if (r) S.countWhenVisible(r, rev, { prefix: '$' });
+        if (o) S.countWhenVisible(o, ord, {});
+        if (t) S.countWhenVisible(t, rev / ord, { prefix: '$', decimals: 2 });
+      }
+    }
+  }
+  document.querySelectorAll('.demo-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () { showDemo(tab.getAttribute('data-demo')); });
+  });
+  S.activateDemo = showDemo;
+
+  function bindDemo(name) {
+    stage.querySelectorAll('[data-lead]').forEach(function (card) {
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('[data-move]')) return;
+        S.openDrawer('lead-' + card.getAttribute('data-lead'));
+      });
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') S.openDrawer('lead-' + card.getAttribute('data-lead'));
+      });
+      card.addEventListener('dragstart', function (e) {
+        e.dataTransfer.setData('text/plain', card.getAttribute('data-lead'));
+      });
+    });
+    stage.querySelectorAll('[data-move]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var parts = btn.getAttribute('data-move').split(':');
+        var lead = leads.find(function (l) { return l.id === Number(parts[0]); });
+        var idx = stages.indexOf(lead.stage) + Number(parts[1]);
+        lead.stage = stages[Math.max(0, Math.min(stages.length - 1, idx))];
+        showDemo('leads');
+      });
+    });
+    stage.querySelectorAll('.pipe-col').forEach(function (col) {
+      col.addEventListener('dragover', function (e) { e.preventDefault(); });
+      col.addEventListener('drop', function (e) {
+        e.preventDefault();
+        var id = Number(e.dataTransfer.getData('text/plain'));
+        var lead = leads.find(function (l) { return l.id === id; });
+        if (lead) { lead.stage = col.getAttribute('data-col'); showDemo('leads'); }
+      });
+    });
+    var add = document.getElementById('addLead');
+    if (add) add.addEventListener('click', function () {
+      var samples = [
+        { name: 'Book Club Dinner', contact: 'H. Laurent', guests: 14, value: 520 },
+        { name: 'Office Holiday Lunch', contact: 'B. Singh', guests: 30, value: 1100 },
+        { name: 'Family Reunion Picnic', contact: 'The Dubois Family', guests: 75, value: 2600 }
+      ];
+      var s = samples[leads.length % samples.length];
+      var id = Math.max.apply(null, leads.map(function (l) { return l.id; })) + 1;
+      leads.unshift({ id: id, name: s.name, contact: s.contact, email: 'inquiry@example.com', guests: s.guests, value: s.value,
+        stage: 'New', source: 'Website form', when: 'Just now', next: 'Call to confirm details',
+        touches: [['Form received', 'Just now'], ['Auto-reply sent', 'Just now'], ['Owner alerted', 'Just now']] });
+      registerLeadDrawers();
+      showDemo('leads');
+    });
+    var search = document.getElementById('invSearch');
+    if (search) search.addEventListener('input', function () {
+      var val = search.value;
+      stage.querySelector('.demo-frame').innerHTML = renderInventory(val);
+      bindDemo('inventory');
+      var again = document.getElementById('invSearch');
+      again.focus();
+      again.setSelectionRange(val.length, val.length);
+    });
+    stage.querySelectorAll('[data-item]').forEach(function (row) {
+      row.addEventListener('click', function () { S.openDrawer('item-' + row.getAttribute('data-item')); });
+    });
+    stage.querySelectorAll('[data-job]').forEach(function (card) {
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('[data-advance-job]')) return;
+        S.openDrawer('job-' + card.getAttribute('data-job'));
+      });
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') S.openDrawer('job-' + card.getAttribute('data-job'));
+      });
+    });
+    stage.querySelectorAll('[data-advance-job]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var job = jobs.find(function (j) { return j.id === Number(btn.getAttribute('data-advance-job')); });
+        var idx = jobStatuses.indexOf(job.status);
+        if (idx < jobStatuses.length - 1) {
+          job.status = jobStatuses[idx + 1];
+          job.timeline.push([job.status === 'Done' ? 'Work completed' : 'Work started', 'Just now']);
+        }
+        showDemo('jobs');
+      });
+    });
+    stage.querySelectorAll('[data-day]').forEach(function (cell) {
+      cell.addEventListener('click', function () { S.openDrawer('day-' + cell.getAttribute('data-day').toLowerCase()); });
+    });
+    stage.querySelectorAll('[data-kpi]').forEach(function (tile) {
+      tile.addEventListener('click', function () { S.openDrawer('kpi-' + tile.getAttribute('data-kpi')); });
+    });
+    stage.querySelectorAll('[data-chart-point]').forEach(function (pt) {
+      pt.addEventListener('click', function () { S.openDrawer(pt.getAttribute('data-chart-point')); });
+      pt.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.openDrawer(pt.getAttribute('data-chart-point')); }
+      });
+    });
+  }
+
+  /* Reorder confirmation inside item drawer */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-reorder]');
+    if (!btn) return;
+    var item = inventory.find(function (i) { return i.id === Number(btn.getAttribute('data-reorder')); });
+    var note = document.getElementById('reorderNote');
+    if (note && item) {
+      note.innerHTML = '<div class="confirm-note">Added to the reorder list for ' + esc(item.supplier) +
+        '. In a live build, the list goes out by email and the alert clears when stock arrives.</div>';
+    }
+    btn.disabled = true;
+    btn.textContent = 'On the reorder list';
+  });
+
+  registerLeadDrawers();
+  registerItemDrawers();
+  registerJobDrawers();
+  registerPulseDrawers();
+  showDemo('leads');
 })();

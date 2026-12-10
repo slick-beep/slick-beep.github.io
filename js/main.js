@@ -1,364 +1,419 @@
-/* SLAIC Systems main: boot, HUD rails, typing, reveals, contact */
-/* Sections: BOOT / HERO RAILS / OUTCOMES REVEAL / PROCESS / CONTACT */
+/* SLAIC Systems Revision 2 main: drawer system, content registry, clock, contact */
+/* Sections: DRAWER / HERO PIECES / OUTCOMES / PROCESS / WHY / CONTACT */
 (function () {
   'use strict';
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var $ = function (s, c) { return (c || document).querySelector(s); };
-  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
-  var rand = function (a, b) { return a + Math.random() * (b - a); };
+  var registry = {};
+  var drawer = document.getElementById('drawer');
+  var scrim = document.getElementById('drawerScrim');
+  var drawerBody = document.getElementById('drawerBody');
+  var drawerTitle = document.getElementById('drawerTitle');
+  var drawerKicker = document.getElementById('drawerKicker');
+  var drawerTag = document.getElementById('drawerTag');
+  var drawerClose = document.getElementById('drawerClose');
+  var openId = null;
+  var lastFocus = null;
 
-  /* Add scan sweep element to every HUD panel */
-  $$('.hud-panel').forEach(function (p) {
-    var s = document.createElement('span');
-    s.className = 'scan-sweep';
-    s.setAttribute('aria-hidden', 'true');
-    p.appendChild(s);
+  function register(id, content) { registry[id] = content; }
+
+  function render(id) {
+    var c = typeof registry[id] === 'function' ? registry[id]() : registry[id];
+    if (!c) return false;
+    drawerKicker.textContent = c.kicker || 'Detail';
+    drawerTitle.textContent = c.title || 'Detail';
+    drawerTag.hidden = !c.demo;
+    drawerBody.innerHTML = c.html || '';
+    drawerBody.scrollTop = 0;
+    return true;
+  }
+
+  function show(id) {
+    if (!render(id)) return false;
+    if (!openId) lastFocus = document.activeElement;
+    openId = id;
+    scrim.hidden = false;
+    requestAnimationFrame(function () { scrim.classList.add('show'); });
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('drawer-open');
+    drawerClose.focus({ preventScroll: true });
+    return true;
+  }
+
+  function hide() {
+    if (!openId) return;
+    openId = null;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    scrim.classList.remove('show');
+    document.body.classList.remove('drawer-open');
+    setTimeout(function () { if (!openId) scrim.hidden = true; }, reduced ? 0 : 360);
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  function openDrawer(id) {
+    if (!registry[id]) return;
+    if (location.hash === '#' + id) { show(id); }
+    else { location.hash = id; }
+  }
+
+  function closeDrawer() {
+    if (!openId) return;
+    if (location.hash === '#' + openId) {
+      history.pushState(null, '', location.pathname + location.search);
+    }
+    hide();
+  }
+
+  function syncFromHash() {
+    var id = location.hash.replace('#', '');
+    if (id && registry[id]) { show(id); }
+    else if (openId) { hide(); }
+  }
+  window.addEventListener('hashchange', syncFromHash);
+  drawerClose.addEventListener('click', closeDrawer);
+  scrim.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && openId) closeDrawer();
   });
 
-  /* ================= BOOT SEQUENCE ================= */
-  var boot = $('#boot');
-  var bootDone = false;
-  function finishBoot() {
-    if (bootDone) return;
-    bootDone = true;
-    try { window.localStorage.setItem('slaic-booted', '1'); } catch (e) { /* storage unavailable */ }
-    if (boot) {
-      boot.classList.add('done');
-      window.setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 550);
+  /* Delegated clicks: drawer openers and drawer actions */
+  document.addEventListener('click', function (e) {
+    var opener = e.target.closest('[data-drawer]');
+    if (opener) { openDrawer(opener.getAttribute('data-drawer')); return; }
+    var demoBtn = e.target.closest('[data-goto-demo]');
+    if (demoBtn) {
+      var name = demoBtn.getAttribute('data-goto-demo');
+      closeDrawer();
+      setTimeout(function () {
+        if (window.SLAIC.activateDemo) window.SLAIC.activateDemo(name);
+        document.getElementById('demos').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+      }, reduced ? 0 : 120);
+      return;
     }
-    document.body.classList.add('booted');
-    typeHeadline();
+    var talkBtn = e.target.closest('[data-talk]');
+    if (talkBtn) {
+      var topic = talkBtn.getAttribute('data-talk');
+      closeDrawer();
+      setTimeout(function () { talkAbout(topic); }, reduced ? 0 : 120);
+      return;
+    }
+    var flowBtn = e.target.closest('[data-goto-flow]');
+    if (flowBtn && window.SLAIC.gotoFlow) {
+      var flow = flowBtn.getAttribute('data-goto-flow');
+      closeDrawer();
+      setTimeout(function () { window.SLAIC.gotoFlow(flow); }, reduced ? 0 : 120);
+    }
+  });
+
+  /* CONTACT topic chips */
+  var topicMessages = {
+    'Dashboard': 'Hi, I would like a dashboard that shows ',
+    'Lead tracking': 'Hi, I keep losing track of inquiries. I would like ',
+    'Inventory': 'Hi, I need a better way to track stock. Right now ',
+    'Automation': 'Hi, I spend too much time on ',
+    'Not sure yet': 'Hi, I am not sure what I need yet. The thing eating my time is '
+  };
+  var selectedTopic = '';
+  function setTopic(topic, fill) {
+    selectedTopic = topic;
+    document.querySelectorAll('.chip').forEach(function (chip) {
+      chip.classList.toggle('selected', chip.getAttribute('data-topic') === topic);
+      chip.setAttribute('aria-pressed', chip.getAttribute('data-topic') === topic ? 'true' : 'false');
+    });
+    var msg = document.getElementById('contactMessage');
+    if (fill && topicMessages[topic] && (!msg.value || Object.values(topicMessages).indexOf(msg.value) !== -1)) {
+      msg.value = topicMessages[topic];
+    }
   }
-  function runBoot() {
-    var seen = false;
-    try { seen = window.localStorage.getItem('slaic-booted') === '1'; } catch (e) { seen = false; }
-    if (reduced || seen || !boot) { finishBoot(); return; }
-    var lines = [
-      'SLAIC SYSTEMS // INITIALIZING',
-      'CONNECTING NODES... <span class="ok">OK</span>',
-      'LOADING NORTH COUNTRY GRID... <span class="ok">OK</span>'
-    ];
-    var box = $('#bootLines');
-    var bar = $('#bootBar');
-    lines.forEach(function (line, i) {
-      window.setTimeout(function () {
-        if (bootDone) return;
-        var d = document.createElement('div');
-        d.innerHTML = '&gt; ' + line;
-        box.appendChild(d);
-        bar.style.width = Math.round(((i + 1) / lines.length) * 100) + '%';
-      }, 250 + i * 650);
-    });
-    window.setTimeout(finishBoot, 2500);
-    boot.addEventListener('click', finishBoot);
-    document.addEventListener('keydown', function onKey(e) {
-      if (e.key === 'Escape' || e.key === 'Enter') { finishBoot(); document.removeEventListener('keydown', onKey); }
-    });
+  document.querySelectorAll('.chip').forEach(function (chip) {
+    chip.setAttribute('aria-pressed', 'false');
+    chip.addEventListener('click', function () { setTopic(chip.getAttribute('data-topic'), true); });
+  });
+  function talkAbout(topic) {
+    setTopic(topic, true);
+    document.getElementById('contact').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    setTimeout(function () { document.getElementById('contactMessage').focus({ preventScroll: true }); }, reduced ? 0 : 650);
   }
 
-  /* ================= HERO: typed headline ================= */
-  var typed = false;
-  function typeHeadline() {
-    if (typed) return;
-    typed = true;
-    var el = $('#typedHeadline');
-    if (!el || reduced) return;
-    var full = el.textContent;
-    el.textContent = '';
-    var i = 0;
-    var timer = window.setInterval(function () {
-      i += 1;
-      el.textContent = full.slice(0, i);
-      if (i >= full.length) window.clearInterval(timer);
-    }, 55);
-  }
+  /* CONTACT form: in-page send, no secrets in source */
+  var form = document.getElementById('contactForm');
+  var status = document.getElementById('formStatus');
+  var sendBtn = document.getElementById('sendBtn');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var data = new FormData(form);
+    var name = (data.get('name') || '').trim();
+    var email = (data.get('email') || '').trim();
+    var message = (data.get('message') || '').trim();
+    if (!name || !email || !message || email.indexOf('@') === -1) {
+      status.className = 'form-status err';
+      status.textContent = 'Please add your name, a valid email, and a short message.';
+      return;
+    }
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Sending...';
+    status.className = 'form-status';
+    status.textContent = '';
+    fetch('https://formsubmit.co/ajax/slaic.hq@gmail.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        name: name,
+        business: (data.get('business') || '').trim(),
+        email: email,
+        topic: selectedTopic || 'General',
+        message: message,
+        _subject: 'SLAIC Systems inquiry' + (selectedTopic ? ': ' + selectedTopic : '')
+      })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('send failed');
+      return res.json();
+    }).then(function () {
+      status.className = 'form-status ok';
+      status.textContent = 'Message sent. We will be in touch soon.';
+      sendBtn.textContent = 'Message sent';
+      form.reset();
+      setTopic('', false);
+      setTimeout(function () { sendBtn.disabled = false; sendBtn.textContent = 'Send message'; }, 4000);
+    }).catch(function () {
+      status.className = 'form-status err';
+      status.innerHTML = 'That did not go through. Email <a href="mailto:slaic.hq@gmail.com">slaic.hq@gmail.com</a> or call <a href="tel:+13152444155">(315) 244-4155</a> and we will pick it up there.';
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'Send message';
+    });
+  });
 
-  /* ================= HERO RAILS: clocks ================= */
-  function tickClocks() {
-    var now = new Date();
-    var time = '';
-    var date = '';
+  /* Clock: real Potsdam time */
+  function tickClock() {
     try {
-      time = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now);
-      date = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(now).toUpperCase();
-    } catch (e) {
-      time = now.toLocaleTimeString();
-      date = now.toDateString().toUpperCase();
+      var now = new Date();
+      var time = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', second: '2-digit' }).format(now);
+      var date = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(now);
+      document.getElementById('hudClock').textContent = time + ' ET';
+      document.getElementById('hudDate').textContent = date + ' · Potsdam, NY';
+      document.getElementById('footerClock').textContent = time + ' ET';
+    } catch (err) { /* leave static labels */ }
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* One gentle fade per section, once */
+  var sections = document.querySelectorAll('.section');
+  if (!reduced && 'IntersectionObserver' in window) {
+    sections.forEach(function (s) { s.classList.add('fade'); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.06 });
+    sections.forEach(function (s) { io.observe(s); });
+  }
+
+  /* Count up once when in view (used by demos) */
+  function countUp(el, target, opts) {
+    opts = opts || {};
+    var prefix = opts.prefix || '', suffix = opts.suffix || '', decimals = opts.decimals || 0;
+    function fmt(v) {
+      return prefix + v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
     }
-    var hc = $('#hudClock'); if (hc) hc.textContent = time + ' ET';
-    var hd = $('#hudDate'); if (hd) hd.textContent = date;
-    var fc = $('#footerClock'); if (fc) fc.textContent = 'POTSDAM ' + time + ' ET';
-  }
-  tickClocks();
-  window.setInterval(tickClocks, 1000);
-  var yearEl = $('#year');
-  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
-
-  /* ================= HERO RAILS: coordinates ================= */
-  var coords = $('#coords');
-  if (coords && !reduced) {
-    window.setInterval(function () {
-      var lat = (44.6698 + rand(-0.0004, 0.0004)).toFixed(4);
-      var lon = (74.9813 + rand(-0.0004, 0.0004)).toFixed(4);
-      coords.textContent = lat + '° N / ' + lon + '° W';
-    }, 1400);
-  }
-
-  /* ================= HERO RAILS: log feed ================= */
-  var logFeed = $('#logFeed');
-  var logLines = [
-    '> form_submit received...',
-    '> sheet row 214 written...',
-    '> alert dispatched...',
-    '> dashboard sync complete',
-    '> lead tracker updated',
-    '> inventory check: OK',
-    '> auto-reply sent',
-    '> calendar event created',
-    '> receipt parsed: 3 fields',
-    '> follow-up queued'
-  ];
-  var logIdx = 0;
-  function pushLog() {
-    if (!logFeed) return;
-    var li = document.createElement('li');
-    li.textContent = logLines[logIdx % logLines.length];
-    logIdx += 1;
-    logFeed.appendChild(li);
-    while (logFeed.children.length > 6) logFeed.removeChild(logFeed.firstChild);
-  }
-  for (var k = 0; k < 5; k += 1) pushLog();
-  if (!reduced) window.setInterval(function () { if (!document.hidden) pushLog(); }, 2100);
-
-  /* ================= HERO RAILS: sparkline ================= */
-  var spark = $('#sparkCanvas');
-  var sparkData = [];
-  for (var s = 0; s < 28; s += 1) sparkData.push(rand(18, 46));
-  function drawSpark(progress) {
-    if (!spark || !spark.getContext) return;
-    var ctx = spark.getContext('2d');
-    var w = spark.width, h = spark.height;
-    ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(90,200,255,.18)';
-    ctx.lineWidth = 1;
-    [0.25, 0.5, 0.75].forEach(function (f) {
-      ctx.beginPath(); ctx.moveTo(0, h * f); ctx.lineTo(w, h * f); ctx.stroke();
-    });
-    var n = Math.max(2, Math.floor(sparkData.length * (progress || 1)));
-    ctx.beginPath();
-    for (var i = 0; i < n; i += 1) {
-      var x = (i / (sparkData.length - 1)) * (w - 8) + 4;
-      var y = h - 6 - (sparkData[i] / 56) * (h - 14);
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    if (reduced) { el.textContent = fmt(target); return; }
+    var start = null, dur = 1100;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(target * eased);
+      if (p < 1) requestAnimationFrame(step);
     }
-    ctx.strokeStyle = '#3cd4ff';
-    ctx.lineWidth = 2;
-    ctx.shadowColor = 'rgba(60,212,255,.8)';
-    ctx.shadowBlur = 8;
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-    var val = $('#sparkValue');
-    if (val) val.textContent = Math.round(sparkData[sparkData.length - 1] * 14) + ' pkt/s';
+    requestAnimationFrame(step);
   }
-  if (reduced) { drawSpark(1); }
-  else {
-    var sparkStart = null;
-    var sparkAnim = function (t) {
-      if (!sparkStart) sparkStart = t;
-      var p = Math.min(1, (t - sparkStart) / 1400);
-      drawSpark(p);
-      if (p < 1) window.requestAnimationFrame(sparkAnim);
-    };
-    window.requestAnimationFrame(sparkAnim);
-    window.setInterval(function () {
-      if (document.hidden) return;
-      sparkData.shift();
-      sparkData.push(Math.max(10, Math.min(54, sparkData[sparkData.length - 1] + rand(-9, 9))));
-      drawSpark(1);
-    }, 1600);
+  function countWhenVisible(el, target, opts) {
+    if (!('IntersectionObserver' in window)) { countUp(el, target, opts); return; }
+    var done = false;
+    var obs = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting && !done) { done = true; countUp(el, target, opts); obs.disconnect(); }
+    }, { threshold: 0.4 });
+    obs.observe(el);
   }
 
-  /* ================= HERO RAILS: signal, latency, gauge, bars, hex, radar ================= */
-  var signalBars = $$('#signalBars i');
-  function tickSignal() {
-    var level = Math.round(rand(3, 5));
-    signalBars.forEach(function (bar, i) {
-      bar.style.height = (22 + i * 16) + '%';
-      bar.style.opacity = i < level ? '1' : '0.22';
+  /* ---------- Content registry ---------- */
+  function demoButtons(demo, topic) {
+    return '<button class="btn btn-gold btn-small" data-goto-demo="' + demo + '">See it in a demo</button>' +
+      '<button class="btn btn-ghost btn-small" data-talk="' + topic + '">Talk about this</button>';
+  }
+
+  var pieces = {
+    'piece-forms': { title: 'Forms', demo: 'leads', topic: 'Lead tracking',
+      what: 'A form is where a request starts: a catering inquiry, a service booking, a quote request. Instead of landing in an inbox and waiting, the answers go straight into your system.',
+      example: 'A customer fills in a catering form at 9 PM. The lead is in the tracker, you have an alert, and the customer has a reply before you open the shop.',
+      sees: 'You see a new row in your tracker with the name, date, and what they asked for. Nothing to copy.' },
+    'piece-sheets': { title: 'Sheets', demo: 'inventory', topic: 'Dashboard',
+      what: 'A Google Sheet is where your data lives. It is the same spreadsheet you already know, kept tidy by automation instead of by hand.',
+      example: 'Every sale updates the stock sheet. The dashboard and the low-stock alerts read from that one sheet, so the numbers always agree.',
+      sees: 'You can open and edit it like normal. Your data stays yours, in your account.' },
+    'piece-dashboards': { title: 'Dashboards', demo: 'pulse', topic: 'Dashboard',
+      what: 'A dashboard is one screen that shows what matters today: sales, jobs, leads, stock. Built around your business, not a generic template.',
+      example: 'Morning coffee, one glance: yesterday\u2019s revenue, today\u2019s jobs, two leads waiting, one item running low.',
+      sees: 'The numbers you check most, live, on your phone or the shop computer.' },
+    'piece-automation': { title: 'Automation', demo: 'leads', topic: 'Automation',
+      what: 'Automation is the wiring between your tools. When one thing happens, the next thing happens on its own: a form fills a sheet, a sheet updates a dashboard, an alert reaches you.',
+      example: 'A job is marked done, the invoice list updates, and the customer gets a thank-you note. Nobody retyped anything.',
+      sees: 'Less copy and paste. Fewer things falling through the cracks.' },
+    'piece-alerts': { title: 'Alerts', demo: 'inventory', topic: 'Automation',
+      what: 'An alert is a short email or text when something needs you: a new lead, low stock, a job running late. Silence the rest of the time.',
+      example: 'Stock on a fast-moving item drops under your reorder point. You get one message with the item and the count, before you run out.',
+      sees: 'Only the moments that need a decision, with the details attached.' },
+    'piece-ai': { title: 'AI tools', demo: 'pulse', topic: 'Automation',
+      what: 'AI handles the reading and sorting: pulling vendor, date, and amount off a receipt photo, sorting requests by type, summarizing your week in plain words.',
+      example: 'Snap a photo of a supplier receipt. The expense sheet fills itself in, and the monthly summary is ready when you are.',
+      sees: 'Paperwork that mostly does itself, with you checking the result.' }
+  };
+  Object.keys(pieces).forEach(function (id) {
+    var p = pieces[id];
+    register(id, {
+      kicker: 'The pieces', title: p.title,
+      html: '<h3>What it is</h3><p>' + p.what + '</p>' +
+        '<h3>An example</h3><p>' + p.example + '</p>' +
+        '<h3>What you see</h3><p>' + p.sees + '</p>' + demoButtons(p.demo, p.topic)
     });
-  }
-  tickSignal();
-  if (!reduced) window.setInterval(function () { if (!document.hidden) tickSignal(); }, 1800);
+  });
 
-  var latencies = $$('#connList .latency');
-  function tickLatency() {
-    latencies.forEach(function (el) { el.textContent = Math.round(rand(9, 84)) + ' ms'; });
+  function beforeAfter(messy, clean) {
+    var rows = messy.map(function (r) {
+      return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    var cleanRows = clean.map(function (r) {
+      return '<div class="ba-row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
+    }).join('');
+    return '<div class="before-after">' +
+      '<div class="ba-box ba-messy"><h4>Before</h4><table class="ba-table">' + rows + '</table></div>' +
+      '<div class="ba-box ba-clean"><h4>After</h4>' + cleanRows + '</div></div>';
   }
-  tickLatency();
-  if (!reduced) window.setInterval(function () { if (!document.hidden) tickLatency(); }, 2400);
+  function miniPreview(label, bars, note) {
+    var max = Math.max.apply(null, bars);
+    var cols = bars.map(function (v, i) {
+      return '<i class="' + (v === max ? 'hot' : '') + '" style="height:' + Math.round(v / max * 100) + '%"></i>';
+    }).join('');
+    return '<div class="mini-preview"><span class="demo-tag">DEMO DATA</span> <b style="color:var(--text)">' + label + '</b>' +
+      '<div class="mini-bars">' + cols + '</div><p style="margin:10px 0 0">' + note + '</p></div>';
+  }
 
-  var gaugeArc = $('#gaugeArc');
-  var gaugePct = $('#gaugePct');
-  function tickGauge() {
-    var pct = Math.round(rand(82, 99));
-    if (gaugeArc) gaugeArc.style.strokeDashoffset = String(264 - (264 * pct) / 100);
-    if (gaugePct) gaugePct.textContent = pct + '%';
-  }
-  tickGauge();
-  if (!reduced) window.setInterval(function () { if (!document.hidden) tickGauge(); }, 3200);
-
-  var breath = $('#breathBars');
-  var breathBars = [];
-  if (breath) {
-    for (var b = 0; b < 9; b += 1) {
-      var barEl = document.createElement('i');
-      breath.appendChild(barEl);
-      breathBars.push(barEl);
-    }
-  }
-  function tickBreath() {
-    breathBars.forEach(function (el) { el.style.height = Math.round(rand(24, 100)) + '%'; });
-  }
-  tickBreath();
-  if (!reduced) window.setInterval(function () { if (!document.hidden) tickBreath(); }, 1300);
-
-  var hex = $('#hexPanel');
-  var hexCells = [];
-  if (hex) {
-    for (var hx = 0; hx < 45; hx += 1) {
-      var cell = document.createElement('i');
-      hex.appendChild(cell);
-      hexCells.push(cell);
-    }
-  }
-  function tickHex() {
-    hexCells.forEach(function (cell) {
-      var r = Math.random();
-      cell.className = r > 0.93 ? 'hot' : (r > 0.72 ? 'warm' : '');
+  var outcomes = {
+    'outcome-glance': { title: 'See everything at a glance', demo: 'pulse', topic: 'Dashboard',
+      problem: 'The numbers you need are scattered across five spreadsheets, an inbox, and a notebook.',
+      build: 'One live dashboard fed by the tools you already use, showing sales, jobs, leads, or stock on a single screen.',
+      messy: [['sales_FINAL2', '??', 'old'], ['jobs (copy)', 'Tue?', ''], ['leads', 'check email', ''], ['stock', 'count Fri', '']],
+      clean: [['Revenue today', '$1,284'], ['Jobs today', '6'], ['Leads waiting', '2'], ['Low stock', '1 item']],
+      preview: ['Business Pulse, this week', [42, 55, 48, 70, 64, 92, 78], 'Revenue by day, drawn from your own records.'] },
+    'outcome-leads': { title: 'Never lose a lead', demo: 'leads', topic: 'Lead tracking',
+      problem: 'Inquiries land in email, voicemail, and social messages, and some never get answered.',
+      build: 'Every inquiry is captured into a pipeline tracker, you get an alert, the customer gets a reply, and follow-ups are scheduled.',
+      messy: [['inbox', '3 unread', ''], ['sticky note', 'call back?', ''], ['DM', 'seen', ''], ['form', 'somewhere', '']],
+      clean: [['New', '3 leads'], ['Contacted', '2'], ['Quoted', '1'], ['Booked', '4']],
+      preview: ['Lead pipeline, this month', [18, 24, 21, 30, 27, 36, 33], 'Inquiries by week, with none left sitting.'] },
+    'outcome-busywork': { title: 'Cut the busywork', demo: 'leads', topic: 'Automation',
+      problem: 'The same information gets typed into three places, every day, by hand.',
+      build: 'Forms fill your sheets, sheets update your dashboards, and alerts reach you. Entered once, used everywhere.',
+      messy: [['form answers', 'retype', ''], ['sheet A', 'copy to B', ''], ['email', 'forward', ''], ['list', 'update Fri', '']],
+      clean: [['Entered once', 'form'], ['Filed', 'sheet'], ['Shown', 'dashboard'], ['Sent', 'alert']],
+      preview: ['Hours of retyping, per week', [9, 8, 7, 5, 4, 3, 2], 'The trend you want: down and staying down.'] },
+    'outcome-inventory': { title: 'Know what is running low', demo: 'inventory', topic: 'Inventory',
+      problem: 'You find out an item is gone when a customer asks for it.',
+      build: 'A stock tracker that updates as you sell and warns you at your reorder point, with a ready reorder list.',
+      messy: [['shelf count', 'last month', ''], ['order pad', 'half full', ''], ['supplier', 'call?', ''], ['stock', 'guess', '']],
+      clean: [['In stock', '142 items'], ['Low', '4 items'], ['Reorder list', 'ready'], ['Next delivery', 'Thu']],
+      preview: ['Stock levels, top movers', [80, 72, 65, 58, 44, 38, 30], 'Bars turn amber, then red, before you run out.'] },
+    'outcome-alerts': { title: 'The right alert at the right time', demo: 'inventory', topic: 'Automation',
+      problem: 'Either everything pings you, or nothing does, and the important thing slips by.',
+      build: 'Alerts tuned to your rules: new lead, low stock, job done. One clear message, then silence.',
+      messy: [['notifications', '47', ''], ['important', 'buried', ''], ['low stock', 'missed', ''], ['lead', '2 days old', '']],
+      clean: [['New lead', 'alert sent'], ['Low stock', '1 item'], ['Jobs done', '5 today'], ['Noise', 'none']],
+      preview: ['Alerts per day', [22, 18, 15, 11, 9, 7, 6], 'Fewer, better alerts. Each one worth opening.'] },
+    'outcome-ai': { title: 'AI that actually helps', demo: 'pulse', topic: 'Automation',
+      problem: 'Receipts, requests, and reports pile up because reading and sorting them takes time.',
+      build: 'AI tools that read receipts into your expense sheet, sort incoming requests, and summarize your week.',
+      messy: [['receipts', 'shoebox', ''], ['requests', 'unsorted', ''], ['week', 'no summary', ''], ['expenses', 'behind', '']],
+      clean: [['Receipts read', '18'], ['Requests sorted', '24'], ['Weekly summary', 'ready'], ['Expenses', 'current']],
+      preview: ['Receipts processed, per week', [6, 9, 11, 14, 16, 18, 21], 'Photographed, read, and filed automatically.'] }
+  };
+  Object.keys(outcomes).forEach(function (id) {
+    var o = outcomes[id];
+    register(id, {
+      kicker: 'Outcome module', title: o.title, demo: true,
+      html: '<h3>The problem</h3><p>' + o.problem + '</p>' +
+        '<h3>What we build</h3><p>' + o.build + '</p>' +
+        beforeAfter(o.messy, o.clean) +
+        miniPreview(o.preview[0], o.preview[1], o.preview[2]) +
+        demoButtons(o.demo, o.topic)
     });
-  }
-  tickHex();
-  if (!reduced) window.setInterval(function () { if (!document.hidden) tickHex(); }, 1500);
+  });
 
-  var radar = $('#radarCanvas');
-  var radarAngle = 0;
-  var radarBlips = [{ a: 0.7, d: 0.55 }, { a: 2.4, d: 0.8 }, { a: 4.4, d: 0.4 }, { a: 5.6, d: 0.68 }];
-  function drawRadar() {
-    if (!radar || !radar.getContext) return;
-    var ctx = radar.getContext('2d');
-    var w = radar.width, cx = w / 2, cy = w / 2, r = w / 2 - 4;
-    ctx.clearRect(0, 0, w, w);
-    ctx.strokeStyle = 'rgba(90,200,255,.35)';
-    [1, 0.66, 0.33].forEach(function (f) {
-      ctx.beginPath(); ctx.arc(cx, cy, r * f, 0, Math.PI * 2); ctx.stroke();
+  var steps = {
+    'step-talk': { title: 'Talk', what: 'A plain conversation about what is eating your time. No jargon, no pitch deck. We look at how information moves through your business today and where it gets stuck.',
+      provide: 'Thirty minutes and honesty about the annoying parts. Examples help: the spreadsheet you dread, the inbox you dig through.',
+      timeline: 'One conversation to start. You will know quickly whether there is a fit.' },
+    'step-map': { title: 'Map', what: 'We sketch how your information should flow: where it starts, where it lives, who needs to see it, and what should happen automatically.',
+      provide: 'A look at the tools you already use, like your email, calendar, and any sheets you keep.',
+      timeline: 'A short follow-up with the sketch, so you can react before anything is built.' },
+    'step-build': { title: 'Build', what: 'We build it on tools you already use, mostly Google: Forms, Sheets, Gmail, Calendar, plus a dashboard that ties it together. You see it working with sample data before it goes live.',
+      provide: 'Feedback on the sample version and access to the accounts it connects to. Your data stays in your accounts.',
+      timeline: 'Depends on the size of the build. Small trackers come together fast; bigger systems are built in stages you can use along the way.' },
+    'step-run': { title: 'Run', what: 'You get a live dashboard and alerts that match how you work. We keep it running, adjust it as your business changes, and add pieces when you are ready.',
+      provide: 'Tell us when something feels off or when a new need shows up.',
+      timeline: 'Ongoing, at your pace. Start with one tracker and grow from there.' }
+  };
+  Object.keys(steps).forEach(function (id) {
+    var s = steps[id];
+    register(id, {
+      kicker: 'Process', title: s.title,
+      html: '<h3>What happens</h3><p>' + s.what + '</p>' +
+        '<h3>What we need from you</h3><p>' + s.provide + '</p>' +
+        '<h3>Rough timeline</h3><p>' + s.timeline + '</p>' +
+        '<button class="btn btn-gold btn-small" data-talk="Not sure yet">Talk about this</button>'
     });
-    ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy);
-    ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, r, radarAngle - 0.7, radarAngle);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(61,255,162,.22)';
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + Math.cos(radarAngle) * r, cy + Math.sin(radarAngle) * r);
-    ctx.strokeStyle = '#3dffa2';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    radarBlips.forEach(function (blip) {
-      var diff = ((radarAngle - blip.a) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-      var alpha = Math.max(0.12, 1 - diff / 2.4);
-      ctx.beginPath();
-      ctx.arc(cx + Math.cos(blip.a) * r * blip.d, cy + Math.sin(blip.a) * r * blip.d, 3, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,200,87,' + alpha.toFixed(2) + ')';
-      ctx.fill();
-    });
-  }
-  if (reduced) { radarAngle = 0.8; drawRadar(); }
-  else {
-    var radarLoop = function () {
-      if (!document.hidden) { radarAngle += 0.022; drawRadar(); }
-      window.requestAnimationFrame(radarLoop);
-    };
-    window.requestAnimationFrame(radarLoop);
-  }
+  });
 
-  /* ================= REVEALS: GSAP if present, IntersectionObserver fallback ================= */
-  var reveals = $$('.reveal');
-  function revealIn(el, delay) {
-    window.setTimeout(function () {
-      el.classList.add('in');
-      var head = el.classList.contains('section-head') ? $('.glitch', el) : null;
-      if (head && !reduced) {
-        head.classList.add('glitching');
-        window.setTimeout(function () { head.classList.remove('glitching'); }, 500);
-      }
-      if (el.classList.contains('step')) {
-        window.setTimeout(function () { el.classList.add('lit'); }, 350);
-      }
-    }, delay || 0);
-  }
-  if (reduced) {
-    reveals.forEach(function (el) { el.classList.add('in'); if (el.classList.contains('step')) el.classList.add('lit'); });
-  } else {
-    document.body.classList.add('js-anim');
-    var useGsap = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
-    if (useGsap) {
-      try {
-        window.gsap.registerPlugin(window.ScrollTrigger);
-        reveals.forEach(function (el, i) {
-          window.ScrollTrigger.create({
-            trigger: el,
-            start: 'top 88%',
-            once: true,
-            onEnter: function () { revealIn(el, (i % 4) * 60); }
-          });
-        });
-      } catch (e) { useGsap = false; }
-    }
-    if (!useGsap && 'IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry, idx) {
-          if (entry.isIntersecting) {
-            revealIn(entry.target, idx * 60);
-            io.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.12 });
-      reveals.forEach(function (el) { io.observe(el); });
-    } else if (!useGsap) {
-      reveals.forEach(function (el) { el.classList.add('in'); });
-    }
-  }
+  var why = {
+    'why-local': { title: 'Local', html: '<p>SLAIC Systems is based in Potsdam and serves St. Lawrence County and the North Country. That matters because local businesses run on local rhythms: seasonal rushes, small teams wearing many hats, and customers who expect a person, not a portal.</p><p>When something needs adjusting, you are talking to someone in your time zone who knows the difference between Canton and Massena.</p>' },
+    'why-tools': { title: 'Built on what you have', html: '<p>Most builds run on Google tools you already use: Forms for intake, Sheets for records, Gmail for alerts, Calendar for schedules. That keeps costs down and means there is no expensive new software to learn.</p><p>Your data stays in your own accounts. If we ever part ways, everything keeps working and stays yours.</p>' },
+    'why-custom': { title: 'Made for you', html: '<p>Every build fits your business, not a template. A diner taking catering leads, a hardware store watching stock, and an auto shop booking jobs all need different screens, different alerts, and different rules.</p><p>We start from how you actually work, then shape the dashboard and automation around it.</p>' },
+    'slic-history': { title: 'The name', html: '<p>SLAIC stands for St. Lawrence AI Connections. The name is a nod to SLIC, St. Lawrence Internet Connections, one of the region\u2019s early internet providers, which helped connect North Country homes and businesses when getting online was still new.</p><p>The idea carries over: connect local businesses to the tools of the moment, in a way that fits how they already work.</p>' }
+  };
+  Object.keys(why).forEach(function (id) {
+    register(id, { kicker: 'Why SLAIC', title: why[id].title, html: why[id].html +
+      '<button class="btn btn-gold btn-small" data-talk="Not sure yet">Talk about this</button>' });
+  });
 
-  /* ================= CONTACT: mailto compose, honest confirmation ================= */
-  var form = $('#contactForm');
-  if (form) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var data = new FormData(form);
-      var name = String(data.get('name') || '').trim();
-      var business = String(data.get('business') || '').trim();
-      var email = String(data.get('email') || '').trim();
-      var message = String(data.get('message') || '').trim();
-      var subject = 'SLAIC Systems inquiry' + (business ? ' from ' + business : '');
-      var body = [
-        'Name: ' + name,
-        business ? 'Business: ' + business : null,
-        'Email: ' + email,
-        '',
-        'What I would like to fix:',
-        message
-      ].filter(Boolean).join('\n');
-      var href = 'mailto:slaic.hq@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-      var status = $('#formStatus');
-      if (status) {
-        status.textContent = 'TRANSMISSION READY // Your email app should open with the message filled in. Press send there and we will be in touch.';
-      }
-      window.location.href = href;
-    });
-  }
+  register('service-area', {
+    kicker: 'Service area', title: 'St. Lawrence County and the North Country',
+    html: '<p>Based in Potsdam, NY, serving businesses across St. Lawrence County and the wider North Country. Most work happens remotely with tools you already use, so distance is rarely a barrier.</p>' +
+      '<div class="map-box"><svg viewBox="0 0 440 280" role="img" aria-label="Simple map of the service area towns">' +
+      '<path d="M30 60 Q150 10 300 40 T420 90 L400 230 Q260 275 120 250 T25 170 Z" fill="rgba(60,212,255,.07)" stroke="rgba(90,200,255,.4)"/>' +
+      '<path d="M20 55 Q200 25 430 70" fill="none" stroke="rgba(168,236,255,.35)" stroke-width="7" stroke-linecap="round"/>' +
+      '<text x="300" y="38" fill="#8fb0c4" font-size="11">St. Lawrence River</text>' +
+      '<g font-family="Inter,sans-serif" font-size="13" fill="#e6f6ff">' +
+      '<circle cx="205" cy="150" r="6" fill="#ffc857"/><text x="218" y="155" font-weight="700">Potsdam</text>' +
+      '<circle cx="250" cy="132" r="4.5" fill="#3cd4ff"/><text x="262" y="137">Canton</text>' +
+      '<circle cx="345" cy="82" r="4.5" fill="#3cd4ff"/><text x="320" y="70">Massena</text>' +
+      '<circle cx="105" cy="105" r="4.5" fill="#3cd4ff"/><text x="60" y="92">Ogdensburg</text>' +
+      '<circle cx="285" cy="185" r="4" fill="#3cd4ff"/><text x="297" y="190">Gouverneur</text>' +
+      '<circle cx="150" cy="205" r="4" fill="#3cd4ff"/><text x="105" y="228">Star Lake</text>' +
+      '</g></svg></div>' +
+      '<h3>Towns we serve</h3><ul><li>Potsdam and Canton</li><li>Massena and Ogdensburg</li><li>Gouverneur, Star Lake, and communities across the county</li></ul>' +
+      '<button class="btn btn-gold btn-small" data-talk="Not sure yet">Talk about this</button>'
+  });
 
-  runBoot();
+  window.SLAIC = window.SLAIC || {};
+  window.SLAIC.openDrawer = openDrawer;
+  window.SLAIC.closeDrawer = closeDrawer;
+  window.SLAIC.registerDrawer = register;
+  window.SLAIC.talkAbout = talkAbout;
+  window.SLAIC.countUp = countUp;
+  window.SLAIC.countWhenVisible = countWhenVisible;
+  window.SLAIC.reducedMotion = reduced;
+
+  /* Deep link: open drawer if the hash names one (after demos/flows register theirs) */
+  window.addEventListener('load', function () { setTimeout(syncFromHash, 60); });
 })();
