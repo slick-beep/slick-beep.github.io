@@ -8,7 +8,8 @@
 - Website: https://slick-beep.github.io/
 
 ## Pages
-- [Home](https://slick-beep.github.io/): outcomes, live demos, how it works, process, and contact
+- [Home](https://slick-beep.github.io/): county flyover with real Census data, outcomes, live demos, how it works, process, and contact
+- [St. Lawrence County data](https://slick-beep.github.io/#county-data): population, median household income, median age, land area, and calculated density for Potsdam, Canton, Massena, Ogdensburg, Gouverneur, Norwood, Waddington, Madrid, Heuvelton, Colton, and Star Lake, sourced from the U.S. Census Bureau
 - [Blog](https://slick-beep.github.io/blog/): notes on AI tools, dashboards, and automation for local businesses
 - [Introducing SLAIC Systems](https://slick-beep.github.io/blog/introducing-slaic-systems.html)
 - [What a custom dashboard can do for a small North Country business](https://slick-beep.github.io/blog/custom-dashboards-small-business.html)

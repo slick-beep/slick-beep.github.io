@@ -50,6 +50,7 @@
     <!-- HERO -->
     <section class="hero" aria-label="SLAIC Systems introduction">
       <div class="hero-frame">
+        <canvas id="flyoverCanvas" aria-hidden="true"></canvas>
         <aside class="rail rail-left" aria-label="What SLAIC connects">
           <p class="rail-label">The pieces</p>
           <button class="rail-item" data-drawer="piece-forms"><span>Forms</span><small>where requests start</small></button>
@@ -64,19 +65,54 @@
         </aside>
 
         <div class="hero-center">
-          <div class="orb-wrap" id="orbWrap" role="button" tabindex="0" aria-label="The SLAIC orb. Activate to jump to the network view.">
-            <canvas id="orbCanvas" aria-hidden="true"></canvas>
-            <div class="node-labels" id="nodeLabels"></div>
-            <div class="orb-core" aria-hidden="true"><b>SLAIC</b><span>SYSTEMS</span></div>
+          <div class="hero-copy">
+            <p class="kicker">St. Lawrence AI Connections</p>
+            <h1>Your business, connected.</h1>
+            <p class="hero-sub">Custom dashboards, trackers, and automations for North Country businesses. Stop chasing spreadsheets. See everything in one place.</p>
+            <div class="hero-actions">
+              <a class="btn btn-gold" href="#demos">See it in action</a>
+              <a class="btn btn-ghost" href="#contact">Start a conversation</a>
+            </div>
+            <div class="node-labels" id="nodeLabels" aria-label="What SLAIC connects">
+              <button class="node-label" data-drawer="piece-forms" aria-label="Forms: open explainer">FORMS</button>
+              <button class="node-label" data-drawer="piece-sheets" aria-label="Sheets: open explainer">SHEETS</button>
+              <button class="node-label" data-drawer="piece-dashboards" aria-label="Dashboards: open explainer">DASHBOARDS</button>
+              <button class="node-label" data-drawer="piece-automation" aria-label="Automation: open explainer">AUTOMATION</button>
+              <button class="node-label" data-drawer="piece-alerts" aria-label="Alerts: open explainer">ALERTS</button>
+              <button class="node-label" data-drawer="piece-ai" aria-label="AI: open explainer">AI</button>
+            </div>
+            <p class="hero-hint">Everything on this page opens. Click a label, a card, a row.</p>
           </div>
-          <p class="kicker">St. Lawrence AI Connections</p>
-          <h1>Your business, connected.</h1>
-          <p class="hero-sub">Custom dashboards, trackers, and automations for North Country businesses. Stop chasing spreadsheets. See everything in one place.</p>
-          <div class="hero-actions">
-            <a class="btn btn-gold" href="#demos">See it in action</a>
-            <a class="btn btn-ghost" href="#contact">Start a conversation</a>
+
+          <div class="flyover-card" id="flyoverCard" aria-live="off">
+            <div class="fly-head">
+              <div>
+                <p class="fly-type" id="flyType">County overview</p>
+                <h2 class="fly-name" id="flyName">St. Lawrence County</h2>
+              </div>
+              <span class="fly-live">REAL DATA</span>
+            </div>
+            <p class="fly-fact" id="flyFact"></p>
+            <div class="fly-stats">
+              <div class="fly-stat"><b id="flyPop">105,488</b><span id="flyPopLabel">Population, July 1, 2025 estimate</span></div>
+              <div class="fly-stat"><b id="flyIncome">$62,850</b><span>Median household income, ACS 2020-2024</span></div>
+              <div class="fly-stat"><b id="flyAge">39.3</b><span>Median age, ACS 2020-2024</span></div>
+              <div class="fly-stat"><b id="flyDensity">39 / sq mi</b><span>Population density, calculated</span></div>
+            </div>
+            <div class="fly-bars" id="flyBars">
+              <div class="fly-bar-row"><span>Share of county</span><div class="fly-track"><i id="flyShareBar"></i></div></div>
+              <p class="fly-bar-label" id="flyShareLabel"></p>
+              <div class="fly-bar-row"><span>Income vs county</span><div class="fly-track"><i id="flyIncBar" class="inc"></i></div></div>
+              <div class="fly-bar-row county"><span>County median</span><div class="fly-track"><i id="flyIncCountyBar" class="county-bar"></i></div></div>
+            </div>
+            <p class="fly-note" id="flyNote"></p>
+            <p class="fly-source" id="flySource"></p>
+            <div class="fly-controls">
+              <div class="fly-dots" id="flyoverDots" aria-label="Flyover stops"></div>
+              <button class="fly-pause" id="flyoverPause" type="button" aria-pressed="false">Pause flyover</button>
+            </div>
           </div>
-          <p class="hero-hint">Everything on this page opens. Click a label, a card, a row.</p>
+          <p class="fly-mapnote">Stylized map of St. Lawrence County. Town positions are real; the outline is approximate. <a href="#county-data">See the county data table</a>.</p>
         </div>
 
         <aside class="rail rail-right" aria-label="Active connections and local time">
@@ -93,6 +129,36 @@
           </div>
         </aside>
       </div>
+    </section>
+
+    <!-- COUNTY DATA -->
+    <section class="section" id="county-data">
+      <p class="eyebrow">The county, by the numbers</p>
+      <h2>Real data, crunched live.</h2>
+      <p class="lede">The flyover above runs on real Census figures for St. Lawrence County and its major communities: Potsdam, Canton, Massena, Ogdensburg, Gouverneur, Norwood, Waddington, Madrid, Heuvelton, Colton, and Star Lake. That is the same idea behind every SLAIC dashboard. Your numbers, in one place, always current. Countywide, 1,826 employer establishments employ 26,395 people (U.S. Census Bureau, County Business Patterns 2023). St. Lawrence County is New York State's largest county by land area at 2,679.52 square miles, with 32 towns, 1 city, and 10 villages along 76 miles of the St. Lawrence River.</p>
+      <div class="county-table-wrap">
+        <table class="county-table">
+          <caption>Population, median household income, median age, land area, calculated population density, and calculated share of county population for St. Lawrence County communities.</caption>
+          <thead>
+            <tr><th scope="col">Place</th><th scope="col">Type</th><th scope="col">Population</th><th scope="col">Median household income</th><th scope="col">Median age</th><th scope="col">Land area (sq mi)</th><th scope="col">Density per sq mi (calculated)</th><th scope="col">Share of county pop. (calculated)</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">St. Lawrence County</th><td>County</td><td>105,488 (2025)</td><td>$62,850</td><td>39.3</td><td>2,679.52</td><td>39</td><td>100%</td></tr>
+            <tr><th scope="row">Potsdam</th><td>Village</td><td>8,019 (2025)</td><td>$34,546</td><td>21.7</td><td>4.92</td><td>1,630</td><td>7.6%</td></tr>
+            <tr><th scope="row">Canton</th><td>Village</td><td>6,894 (2025)</td><td>$62,054</td><td>21.9</td><td>4.14</td><td>1,665</td><td>6.5%</td></tr>
+            <tr><th scope="row">Massena</th><td>Village</td><td>9,898 (2025)</td><td>$51,458</td><td>42.6</td><td>4.53</td><td>2,185</td><td>9.4%</td></tr>
+            <tr><th scope="row">Ogdensburg</th><td>City</td><td>9,123 (2025)</td><td>$61,824</td><td>42.5</td><td>4.96</td><td>1,839</td><td>8.6%</td></tr>
+            <tr><th scope="row">Gouverneur</th><td>Village</td><td>3,560 (2025)</td><td>$35,752</td><td>39.9</td><td>2.19</td><td>1,626</td><td>3.4%</td></tr>
+            <tr><th scope="row">Norwood</th><td>Village</td><td>1,521 (2025)</td><td>$54,375</td><td>49.3</td><td>2.09</td><td>728</td><td>1.4%</td></tr>
+            <tr><th scope="row">Waddington</th><td>Village</td><td>925 (2025)</td><td>$73,750</td><td>44.2</td><td>2.18</td><td>424</td><td>0.9%</td></tr>
+            <tr><th scope="row">Madrid</th><td>Town</td><td>1,713 (2025)</td><td>$64,083</td><td>36.4</td><td>52.98</td><td>32</td><td>1.6%</td></tr>
+            <tr><th scope="row">Heuvelton</th><td>Village</td><td>706 (2025)</td><td>$63,542</td><td>46.9</td><td>0.761</td><td>928</td><td>0.7%</td></tr>
+            <tr><th scope="row">Colton</th><td>Town</td><td>1,483 (2025)</td><td>$69,156</td><td>50.5</td><td>241.7</td><td>6</td><td>1.4%</td></tr>
+            <tr><th scope="row">Star Lake</th><td>Census-designated place</td><td>713 (ACS 2020-2024)</td><td>$57,917</td><td>49.8</td><td>4.34</td><td>164</td><td>0.7%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">Sources: population from the U.S. Census Bureau Population Estimates Program, July 1, 2025 estimate, except Star Lake, a census-designated place with no July 1 estimate, which uses the ACS 2020-2024 estimate. Median household income and median age from the U.S. Census Bureau American Community Survey 2020-2024 five-year estimates, in 2024 dollars; small-place figures carry wide margins of error. Land area from the Census Gazetteer, 2020. Density and share of county population are calculated from those figures. Madrid and Colton figures are town-level. Potsdam and Canton income and age figures reflect large student populations. Employer establishment counts are published at county level only, so no per-town business counts are shown.</p>
     </section>
 
     <!-- OUTCOMES -->
@@ -262,9 +328,8 @@
     <div class="drawer-body" id="drawerBody"></div>
   </aside>
 
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script defer src="js/main.js"></script>
-  <script defer src="js/orb.js"></script>
+  <script defer src="js/hero-flyover.js"></script>
   <script defer src="js/demos.js"></script>
   <script defer src="js/flows.js"></script>
 </body>
