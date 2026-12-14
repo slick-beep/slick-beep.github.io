@@ -99,7 +99,7 @@
   function focusPoint() {
     /* Town sits upper right of center on desktop, upper center on phones,
        so the headline and stat card never cover it. */
-    return W < 700 ? { x: W * 0.5, y: H * 0.30 } : { x: W * 0.60, y: H * 0.40 };
+    return W < 700 ? { x: W * 0.5, y: H * 0.26 } : { x: W * 0.64, y: H * 0.34 };
   }
 
   var TRAVEL = 2600, DWELL = 4400, COUNTY_DWELL = 5200;
@@ -279,8 +279,13 @@
       ctx.fillStyle = active ? '#ffc857' : '#a8ecff';
       ctx.beginPath(); ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2); ctx.fill();
       if (!active && (zoomed || p.pop > 3000)) {
+        /* Fade labels that fall under the rails, headline, or stat card. */
+        var fx = pt.x / W, fy = pt.y / H;
+        var underOverlay = fx < 0.17 || fx > 0.83 ||
+          (fx > 0.16 && fx < 0.55 && fy < 0.46) ||
+          (fx > 0.16 && fx < 0.56 && fy > 0.52);
         ctx.font = '600 11px Inter, sans-serif';
-        ctx.fillStyle = 'rgba(168,236,255,.75)';
+        ctx.fillStyle = 'rgba(168,236,255,' + (underOverlay ? 0.16 : 0.48) + ')';
         ctx.fillText(p.name, pt.x + 9, pt.y - 7);
       }
     });
@@ -306,17 +311,19 @@
         { label: 'AGE', v: s.age / 50.5, color: '#3dffa2' }
       ];
       bars.forEach(function (b, i) {
-        var bx = c.x + 26 + i * 30, bh = 74 * b.v * rise, by = c.y - 18;
+        var bx = c.x + 24 + i * 42, bh = 74 * b.v * rise, by = c.y - 18;
         var grad = ctx.createLinearGradient(0, by, 0, by - bh);
         grad.addColorStop(0, 'rgba(60,212,255,.05)');
         grad.addColorStop(1, b.color);
         ctx.fillStyle = grad;
-        ctx.fillRect(bx, by - bh, 13, bh);
+        ctx.fillRect(bx, by - bh, 15, bh);
         ctx.fillStyle = b.color;
-        ctx.fillRect(bx - 2, by - bh - 2, 17, 2.5);
-        ctx.font = '600 8.5px "JetBrains Mono", monospace';
-        ctx.fillStyle = 'rgba(230,246,255,.8)';
-        ctx.fillText(b.label, bx - 2, by + 13);
+        ctx.fillRect(bx - 2, by - bh - 2, 19, 2.5);
+        ctx.font = '600 9.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = 'rgba(230,246,255,.9)';
+        ctx.textAlign = 'center';
+        ctx.fillText(b.label, bx + 7.5, by + 14);
+        ctx.textAlign = 'left';
       });
       ctx.font = '700 17px Inter, sans-serif';
       ctx.fillStyle = '#ffffff';
