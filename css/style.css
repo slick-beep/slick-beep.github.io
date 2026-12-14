@@ -54,16 +54,16 @@ p{margin:0}
 .rail-clock span{display:block;font-family:"JetBrains Mono",monospace;color:var(--ice);font-size:1rem;white-space:nowrap}
 .rail-clock small{color:var(--dim)}
 .hero-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0}
-.orb-wrap{position:relative;width:min(46svh,520px);max-width:88vw;aspect-ratio:1;cursor:pointer;border-radius:50%}
+.orb-wrap{position:relative;width:min(42svh,500px);max-width:88vw;aspect-ratio:1;cursor:pointer;border-radius:50%}
 .orb-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
 .orb-core{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-shadow:0 0 18px rgba(60,212,255,.45)}
 .orb-core b{font-size:clamp(1.3rem,2.4vw,1.9rem);letter-spacing:.34em;margin-left:.34em}
 .orb-core span{font-size:.62rem;letter-spacing:.52em;margin-left:.52em;color:var(--ice)}
-.node-labels{position:absolute;inset:-7%}
+.node-labels{position:absolute;inset:-4%}
 .node-label{position:absolute;transform:translate(-50%,-50%);font-family:"JetBrains Mono",monospace;font-size:.7rem;letter-spacing:.18em;color:var(--ice);padding:9px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(5,10,17,.72);min-height:38px;transition:border-color .18s var(--ease),background .18s var(--ease)}
 .node-label:hover{border-color:var(--cyan);background:rgba(60,212,255,.12)}
 .hero h1{font-size:clamp(2.2rem,4.6vw,4.5rem);font-weight:800;letter-spacing:-.025em;margin:10px 0 14px}
-.kicker{margin-top:6px}
+.kicker{margin-top:48px}
 .hero-sub{color:var(--dim);max-width:58ch;font-size:clamp(1rem,1.4vw,1.18rem)}
 .hero-actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:28px}
 .hero-hint{color:var(--dim);font-size:.86rem;margin-top:20px}
