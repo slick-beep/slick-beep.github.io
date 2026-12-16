@@ -46,120 +46,68 @@
     </nav>
   </header>
 
-  <main id="top">
+  <main>
     <!-- HERO -->
-    <section class="hero" aria-label="SLAIC Systems introduction">
-      <div class="hero-frame">
-        <canvas id="flyoverCanvas" aria-hidden="true"></canvas>
-        <aside class="rail rail-left" aria-label="What SLAIC connects">
-          <p class="rail-label">The pieces</p>
-          <button class="rail-item" data-drawer="piece-forms"><span>Forms</span><small>where requests start</small></button>
-          <button class="rail-item" data-drawer="piece-sheets"><span>Sheets</span><small>where your data lives</small></button>
-          <button class="rail-item" data-drawer="piece-dashboards"><span>Dashboards</span><small>one clear view</small></button>
-          <button class="rail-item" data-drawer="piece-automation"><span>Automation</span><small>the busywork, handled</small></button>
-          <button class="rail-item" data-drawer="piece-alerts"><span>Alerts</span><small>only when it matters</small></button>
-          <button class="rail-item" data-drawer="piece-ai"><span>AI</span><small>reading and sorting</small></button>
-          <button class="rail-item rail-meta" data-drawer="service-area">
-            <span>Potsdam, NY</span><small>44.6698° N, 74.9813° W</small>
-          </button>
-        </aside>
-
-        <div class="hero-center">
-          <div class="hero-copy">
-            <p class="kicker">St. Lawrence AI Connections</p>
-            <h1>Your business, connected.</h1>
-            <p class="hero-sub">Custom dashboards, trackers, and automations for North Country businesses. Stop chasing spreadsheets. See everything in one place.</p>
-            <div class="hero-actions">
-              <a class="btn btn-gold" href="#demos">See it in action</a>
-              <a class="btn btn-ghost" href="#contact">Start a conversation</a>
-            </div>
-            <div class="node-labels" id="nodeLabels" aria-label="What SLAIC connects">
-              <button class="node-label" data-drawer="piece-forms" aria-label="Forms: open explainer">FORMS</button>
-              <button class="node-label" data-drawer="piece-sheets" aria-label="Sheets: open explainer">SHEETS</button>
-              <button class="node-label" data-drawer="piece-dashboards" aria-label="Dashboards: open explainer">DASHBOARDS</button>
-              <button class="node-label" data-drawer="piece-automation" aria-label="Automation: open explainer">AUTOMATION</button>
-              <button class="node-label" data-drawer="piece-alerts" aria-label="Alerts: open explainer">ALERTS</button>
-              <button class="node-label" data-drawer="piece-ai" aria-label="AI: open explainer">AI</button>
-            </div>
-            <p class="hero-hint">Everything on this page opens. Click a label, a card, a row.</p>
-          </div>
-
-          <div class="flyover-card" id="flyoverCard" aria-live="off">
-            <div class="fly-head">
-              <div>
-                <p class="fly-type" id="flyType">County overview</p>
-                <h2 class="fly-name" id="flyName">St. Lawrence County</h2>
-              </div>
-              <span class="fly-live">REAL DATA</span>
-            </div>
-            <p class="fly-fact" id="flyFact"></p>
-            <div class="fly-stats">
-              <div class="fly-stat"><b id="flyPop">105,488</b><span id="flyPopLabel">Population, July 1, 2025 estimate</span></div>
-              <div class="fly-stat"><b id="flyIncome">$62,850</b><span>Median household income, ACS 2020-2024</span></div>
-              <div class="fly-stat"><b id="flyAge">39.3</b><span>Median age, ACS 2020-2024</span></div>
-              <div class="fly-stat"><b id="flyDensity">39 / sq mi</b><span>Population density, calculated</span></div>
-            </div>
-            <div class="fly-bars" id="flyBars">
-              <div class="fly-bar-row"><span>Share of county</span><div class="fly-track"><i id="flyShareBar"></i></div></div>
-              <p class="fly-bar-label" id="flyShareLabel"></p>
-              <div class="fly-bar-row"><span>Income vs county</span><div class="fly-track"><i id="flyIncBar" class="inc"></i></div></div>
-              <div class="fly-bar-row county"><span>County median</span><div class="fly-track"><i id="flyIncCountyBar" class="county-bar"></i></div></div>
-            </div>
-            <p class="fly-note" id="flyNote"></p>
-            <p class="fly-source" id="flySource"></p>
-            <div class="fly-controls">
-              <div class="fly-dots" id="flyoverDots" aria-label="Flyover stops"></div>
-              <button class="fly-pause" id="flyoverPause" type="button" aria-pressed="false">Pause flyover</button>
-            </div>
-          </div>
-          <p class="fly-mapnote">Stylized map of St. Lawrence County. Town positions are real; the outline is approximate. <a href="#county-data">See the county data table</a>.</p>
-        </div>
-
-        <aside class="rail rail-right" aria-label="Active connections and local time">
-          <p class="rail-label">Active connections</p>
-          <button class="rail-item" data-drawer="piece-forms"><span>Google Forms</span><small>intake</small></button>
-          <button class="rail-item" data-drawer="piece-sheets"><span>Google Sheets</span><small>records</small></button>
-          <button class="rail-item" data-drawer="net-gmail"><span>Gmail</span><small>alerts and replies</small></button>
-          <button class="rail-item" data-drawer="net-calendar"><span>Calendar</span><small>schedules</small></button>
-          <button class="rail-item" data-drawer="piece-dashboards"><span>Dashboard</span><small>your view</small></button>
-          <button class="rail-item" data-drawer="piece-ai"><span>AI tools</span><small>summaries</small></button>
-          <div class="rail-clock" aria-label="Current time in Potsdam">
-            <span id="hudClock">Potsdam time</span>
-            <small id="hudDate">North Country, NY</small>
-          </div>
-        </aside>
-      </div>
-    </section>
+    <section class="hero" id="top" aria-label="SLAIC Systems">
+ <div class="flyover-stage">
+  <header class="flyover-copy">
+   <div class="flyover-kicker">SLAIC SYSTEMS · ST. LAWRENCE AI CONNECTIONS</div>
+   <h1>Your business,<br><span>connected.</span></h1>
+   <p>Custom dashboards, trackers, and automations for North Country businesses. Stop chasing spreadsheets. See everything in one place.</p>
+   <div class="flyover-actions"><a href="#demos">See it in action <span aria-hidden="true">↗</span></a><a href="#contact">Start a conversation</a></div>
+   <div class="node-labels" id="nodeLabels" aria-label="What SLAIC connects">
+    <button class="node-label" data-drawer="piece-forms" aria-label="Forms: open explainer">FORMS</button>
+    <button class="node-label" data-drawer="piece-sheets" aria-label="Sheets: open explainer">SHEETS</button>
+    <button class="node-label" data-drawer="piece-dashboards" aria-label="Dashboards: open explainer">DASHBOARDS</button>
+    <button class="node-label" data-drawer="piece-automation" aria-label="Automation: open explainer">AUTOMATION</button>
+    <button class="node-label" data-drawer="piece-alerts" aria-label="Alerts: open explainer">ALERTS</button>
+    <button class="node-label" data-drawer="piece-ai" aria-label="AI: open explainer">AI</button>
+    <button class="node-label" data-drawer="net-gmail" aria-label="Gmail: open explainer">GMAIL</button>
+    <button class="node-label" data-drawer="net-calendar" aria-label="Calendar: open explainer">CALENDAR</button>
+    <button class="node-label" data-drawer="service-area" aria-label="Service area: open explainer">POTSDAM, NY</button>
+   </div>
+   <p class="hero-hint">Everything on this page opens. Click a label, a card, a row. <span id="hudClock">Potsdam time</span> <span id="hudDate"></span></p>
+  </header>
+  <div class="flyover-tour" role="group" aria-label="St. Lawrence County flyover">
+   <canvas aria-hidden="true"></canvas>
+   <div class="flyover-card">
+    <div class="flyover-top"><div><div class="flyover-kicker flyover-type">County · New York</div><h2>St. Lawrence County</h2></div>
+    <button class="flyover-toggle" type="button" aria-label="Pause flyover"></button></div>
+    <div class="flyover-stats">
+     <div>Population<strong>105,488</strong></div><div>Median HH income<strong>$62,850</strong></div><div>Median age<strong>39.3</strong></div>
+    </div>
+    <div class="flyover-chart"><div></div><div></div></div>
+    <div class="flyover-note"></div>
+    <div class="flyover-nav" role="group" aria-label="Choose a stop"></div>
+    <small>U.S. Census Bureau, ACS 2020-2024 and Population Estimates 2025.<br>Stylized map, not to survey scale.</small>
+   </div>
+  </div>
+ </div>
+</section>
 
     <!-- COUNTY DATA -->
-    <section class="section" id="county-data">
-      <p class="eyebrow">The county, by the numbers</p>
-      <h2>Real data, crunched live.</h2>
-      <p class="lede">The flyover above runs on real Census figures for St. Lawrence County and its major communities: Potsdam, Canton, Massena, Ogdensburg, Gouverneur, Norwood, Waddington, Madrid, Heuvelton, Colton, and Star Lake. That is the same idea behind every SLAIC dashboard. Your numbers, in one place, always current. Countywide, 1,826 employer establishments employ 26,395 people (U.S. Census Bureau, County Business Patterns 2023). St. Lawrence County is New York State's largest county by land area at 2,679.52 square miles, with 32 towns, 1 city, and 10 villages along 76 miles of the St. Lawrence River.</p>
-      <div class="county-table-wrap">
-        <table class="county-table">
-          <caption>Population, median household income, median age, land area, calculated population density, and calculated share of county population for St. Lawrence County communities.</caption>
-          <thead>
-            <tr><th scope="col">Place</th><th scope="col">Type</th><th scope="col">Population</th><th scope="col">Median household income</th><th scope="col">Median age</th><th scope="col">Land area (sq mi)</th><th scope="col">Density per sq mi (calculated)</th><th scope="col">Share of county pop. (calculated)</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">St. Lawrence County</th><td>County</td><td>105,488 (2025)</td><td>$62,850</td><td>39.3</td><td>2,679.52</td><td>39</td><td>100%</td></tr>
-            <tr><th scope="row">Potsdam</th><td>Village</td><td>8,019 (2025)</td><td>$34,546</td><td>21.7</td><td>4.92</td><td>1,630</td><td>7.6%</td></tr>
-            <tr><th scope="row">Canton</th><td>Village</td><td>6,894 (2025)</td><td>$62,054</td><td>21.9</td><td>4.14</td><td>1,665</td><td>6.5%</td></tr>
-            <tr><th scope="row">Massena</th><td>Village</td><td>9,898 (2025)</td><td>$51,458</td><td>42.6</td><td>4.53</td><td>2,185</td><td>9.4%</td></tr>
-            <tr><th scope="row">Ogdensburg</th><td>City</td><td>9,123 (2025)</td><td>$61,824</td><td>42.5</td><td>4.96</td><td>1,839</td><td>8.6%</td></tr>
-            <tr><th scope="row">Gouverneur</th><td>Village</td><td>3,560 (2025)</td><td>$35,752</td><td>39.9</td><td>2.19</td><td>1,626</td><td>3.4%</td></tr>
-            <tr><th scope="row">Norwood</th><td>Village</td><td>1,521 (2025)</td><td>$54,375</td><td>49.3</td><td>2.09</td><td>728</td><td>1.4%</td></tr>
-            <tr><th scope="row">Waddington</th><td>Village</td><td>925 (2025)</td><td>$73,750</td><td>44.2</td><td>2.18</td><td>424</td><td>0.9%</td></tr>
-            <tr><th scope="row">Madrid</th><td>Town</td><td>1,713 (2025)</td><td>$64,083</td><td>36.4</td><td>52.98</td><td>32</td><td>1.6%</td></tr>
-            <tr><th scope="row">Heuvelton</th><td>Village</td><td>706 (2025)</td><td>$63,542</td><td>46.9</td><td>0.761</td><td>928</td><td>0.7%</td></tr>
-            <tr><th scope="row">Colton</th><td>Town</td><td>1,483 (2025)</td><td>$69,156</td><td>50.5</td><td>241.7</td><td>6</td><td>1.4%</td></tr>
-            <tr><th scope="row">Star Lake</th><td>Census-designated place</td><td>713 (ACS 2020-2024)</td><td>$57,917</td><td>49.8</td><td>4.34</td><td>164</td><td>0.7%</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="caption">Sources: population from the U.S. Census Bureau Population Estimates Program, July 1, 2025 estimate, except Star Lake, a census-designated place with no July 1 estimate, which uses the ACS 2020-2024 estimate. Median household income and median age from the U.S. Census Bureau American Community Survey 2020-2024 five-year estimates, in 2024 dollars; small-place figures carry wide margins of error. Land area from the Census Gazetteer, 2020. Density and share of county population are calculated from those figures. Madrid and Colton figures are town-level. Potsdam and Canton income and age figures reflect large student populations. Employer establishment counts are published at county level only, so no per-town business counts are shown.</p>
-    </section>
+    <section class="county-data" id="county-data">
+<h2>St. Lawrence County, New York</h2>
+<p>New York State's largest county by land area, bordered by 76 miles of the St. Lawrence River, with the Adirondack Park across its southern third.</p>
+<p>32 towns, 1 city, 10 villages. In 2023 the county had 1,826 employer establishments and 26,395 employees.</p>
+<p>Poverty rate 16.9% · Homeownership 71.9% · Median home value $121,900 · Educational attainment (bachelor’s or higher) 25.3%</p>
+<table><caption>County and community profiles</caption><thead><tr><th scope="col">Place</th><th scope="col">Type</th><th scope="col">Latitude</th><th scope="col">Longitude</th><th scope="col">Population¹</th><th scope="col">Median household income</th><th scope="col">Median age</th><th scope="col">Land (sq mi)</th><th scope="col">Local context</th></tr></thead><tbody>
+<tr><th scope="row">St. Lawrence County</th><td data-title="Type">county</td><td data-title="Latitude">N/A</td><td data-title="Longitude">N/A</td><td data-title="Population¹">105,488</td><td data-title="Median household income">$62,850</td><td data-title="Median age">39.3</td><td data-title="Land (sq mi)">2,679.52</td><td data-title="Local context">North Country, New York.</td></tr>
+<tr><th scope="row">Ogdensburg</th><td data-title="Type">city</td><td data-title="Latitude">44.6948</td><td data-title="Longitude">-75.4863</td><td data-title="Population¹">9,123</td><td data-title="Median household income">$61,824</td><td data-title="Median age">42.5</td><td data-title="Land (sq mi)">4.96</td><td data-title="Local context">Only city in the county, on the St. Lawrence River at the Oswegatchie mouth.</td></tr>
+<tr><th scope="row">Heuvelton</th><td data-title="Type">village</td><td data-title="Latitude">44.6156</td><td data-title="Longitude">-75.4067</td><td data-title="Population¹">706</td><td data-title="Median household income">$63,542</td><td data-title="Median age">46.9</td><td data-title="Land (sq mi)">0.76</td><td data-title="Local context">Small village on the Oswegatchie River.</td></tr>
+<tr><th scope="row">Canton</th><td data-title="Type">village</td><td data-title="Latitude">44.6000</td><td data-title="Longitude">-75.1666</td><td data-title="Population¹">6,894</td><td data-title="Median household income">$62,054</td><td data-title="Median age">21.9</td><td data-title="Land (sq mi)">4.14</td><td data-title="Local context">County seat and college town on the Grasse River. Figures reflect a large student population.</td></tr>
+<tr><th scope="row">Madrid</th><td data-title="Type">town</td><td data-title="Latitude">44.7500</td><td data-title="Longitude">-75.1333</td><td data-title="Population¹">1,713</td><td data-title="Median household income">$64,083</td><td data-title="Median age">36.4</td><td data-title="Land (sq mi)">52.98</td><td data-title="Local context">Farming town on the Grasse River. Town-level stats, point is the hamlet.</td></tr>
+<tr><th scope="row">Waddington</th><td data-title="Type">village</td><td data-title="Latitude">44.8664</td><td data-title="Longitude">-75.2042</td><td data-title="Population¹">925</td><td data-title="Median household income">$73,750</td><td data-title="Median age">44.2</td><td data-title="Land (sq mi)">2.18</td><td data-title="Local context">River village on the St. Lawrence, known for bass fishing.</td></tr>
+<tr><th scope="row">Massena</th><td data-title="Type">village</td><td data-title="Latitude">44.9281</td><td data-title="Longitude">-74.8919</td><td data-title="Population¹">9,898</td><td data-title="Median household income">$51,458</td><td data-title="Median age">42.6</td><td data-title="Land (sq mi)">4.53</td><td data-title="Local context">Seaway town near the St. Lawrence River and the Canadian border crossings.</td></tr>
+<tr><th scope="row">Norwood</th><td data-title="Type">village</td><td data-title="Latitude">44.7519</td><td data-title="Longitude">-74.9947</td><td data-title="Population¹">1,521</td><td data-title="Median household income">$54,375</td><td data-title="Median age">49.3</td><td data-title="Land (sq mi)">2.09</td><td data-title="Local context">Small village on the Raquette River north of Potsdam.</td></tr>
+<tr><th scope="row">Potsdam</th><td data-title="Type">village</td><td data-title="Latitude">44.6708</td><td data-title="Longitude">-74.9835</td><td data-title="Population¹">8,019</td><td data-title="Median household income">$34,546</td><td data-title="Median age">21.7</td><td data-title="Land (sq mi)">4.92</td><td data-title="Local context">College town on the Raquette River, built in local red Potsdam sandstone. Figures reflect a large student population.</td></tr>
+<tr><th scope="row">Colton</th><td data-title="Type">town</td><td data-title="Latitude">44.5536</td><td data-title="Longitude">-74.9386</td><td data-title="Population¹">1,483</td><td data-title="Median household income">$69,156</td><td data-title="Median age">50.5</td><td data-title="Land (sq mi)">241.70</td><td data-title="Local context">Large Adirondack foothills town on the Raquette River. Town-level stats.</td></tr>
+<tr><th scope="row">Star Lake</th><td data-title="Type">hamlet</td><td data-title="Latitude">44.1556</td><td data-title="Longitude">-75.0431</td><td data-title="Population¹">713*</td><td data-title="Median household income">$57,917</td><td data-title="Median age">49.8</td><td data-title="Land (sq mi)">4.34</td><td data-title="Local context">Adirondack hamlet by Star Lake in the southern county. Population from ACS 2020-2024.</td></tr>
+<tr><th scope="row">Gouverneur</th><td data-title="Type">village</td><td data-title="Latitude">44.3345</td><td data-title="Longitude">-75.4694</td><td data-title="Population¹">3,560</td><td data-title="Median household income">$35,752</td><td data-title="Median age">39.9</td><td data-title="Land (sq mi)">2.19</td><td data-title="Local context">Village on the Oswegatchie River in the county's southwest.</td></tr>
+</tbody></table>
+<p>¹ Population Estimates 2025 except * Star Lake, ACS 2020-2024. Median age in years. Madrid and Colton figures cover the entire town.</p>
+<small>U.S. Census Bureau, ACS 2020-2024 and Population Estimates 2025. County Business Patterns 2023. Map generalized from St. Lawrence County Planning.</small>
+</section>
 
     <!-- OUTCOMES -->
     <section class="section" id="outcomes">

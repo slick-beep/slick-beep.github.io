@@ -1,403 +1,364 @@
-/* SLAIC Systems hero: looping flyover of St. Lawrence County.
-   Real Census figures only (see the County data section for sources).
-   Per-town business counts are not published at this geography, so none
-   are shown. County business figures appear on the county stop only. */
-(function () {
-  'use strict';
-  var canvas = document.getElementById('flyoverCanvas');
-  var card = document.getElementById('flyoverCard');
-  if (!canvas || !card) return;
-  var reduced = window.SLAIC && window.SLAIC.reducedMotion;
-
-  var COUNTY = { pop: 105488, income: 62850, age: 39.3, land: 2679.52,
-    establishments: 1826, employees: 26395, riverMiles: 76,
-    towns: 32, cities: 1, villages: 10, homeValue: 121900 };
-
-  /* name, type, lat, lng, pop, popYear, median HH income, median age, land sq mi, fact, note */
-  var PLACES = [
-    ['Potsdam','village',44.6708,-74.9835,8019,'2025',34546,21.7,4.92,
-     'College town on the Raquette River, built in local red Potsdam sandstone.',
-     'Income and age reflect a large student population.'],
-    ['Canton','village',44.6,-75.1666,6894,'2025',62054,21.9,4.14,
-     'St. Lawrence County seat and college town on the Grasse River.',
-     'Median age reflects a large student population.'],
-    ['Massena','village',44.9281,-74.8919,9898,'2025',51458,42.6,4.53,
-     'Home to the Eisenhower and Snell Locks, the only American-owned shipping locks on the St. Lawrence Seaway.',''],
-    ['Ogdensburg','city',44.6942,-75.4863,9123,'2025',61824,42.5,4.96,
-     'The only city in St. Lawrence County, a St. Lawrence River port at the mouth of the Oswegatchie River.',''],
-    ['Gouverneur','village',44.3367,-75.463,3560,'2025',35752,39.9,2.19,
-     "The 'Marble Village' on the Oswegatchie River, built from locally quarried cream-colored marble.",''],
-    ['Norwood','village',44.74833,-74.99722,1521,'2025',54375,49.3,2.09,
-     'Raquette River village split between the towns of Potsdam and Norfolk.',''],
-    ['Waddington','village',44.86389,-75.19694,925,'2025',73750,44.2,2.18,
-     'St. Lawrence River waterfront village between Ogdensburg and Massena.',''],
-    ['Madrid','town',44.74889,-75.13167,1713,'2025',64083,36.4,52.98,
-     'Grasse River farm town north of Canton. Pronounced MAD-rid.',
-     'Town-level figures; the map point is the Madrid hamlet.'],
-    ['Heuvelton','village',44.61639,-75.39998,706,'2025',63542,46.9,0.761,
-     'Oswegatchie River mill village southeast of Ogdensburg.',''],
-    ['Colton','town',44.5651,-74.9467,1483,'2025',69156,50.5,241.7,
-     'Largest town by area in St. Lawrence County, mostly inside the Adirondack Park on the Raquette River.',
-     'Town-level figures; the map point is the Colton hamlet.'],
-    ['Star Lake','census-designated place',44.16,-75.0328,713,'2020-2024',57917,49.8,4.34,
-     'Adirondack hamlet in the towns of Clifton and Fine, east of the angular lake it is named for.',
-     'Population is the ACS 2020-2024 estimate; CDPs get no July 1 estimate.']
-  ].map(function (r) {
-    return { name: r[0], type: r[1], lat: r[2], lng: r[3], pop: r[4], popYear: r[5],
-      income: r[6], age: r[7], land: r[8], fact: r[9], note: r[10] };
-  });
-
-  /* Flight order: county, then a loop around the county. */
-  var ORDER = ['Ogdensburg','Heuvelton','Canton','Madrid','Waddington','Massena',
-    'Norwood','Potsdam','Colton','Star Lake','Gouverneur'];
-  var stops = [{ county: true, name: 'St. Lawrence County', lat: 44.52, lng: -75.08 }]
-    .concat(ORDER.map(function (n) {
-      return PLACES.filter(function (p) { return p.name === n; })[0];
-    }));
-
-  /* Stylized county outline (lng, lat). Approximate, for orientation only. */
-  var OUTLINE = [
-    [-75.78,44.80],[-75.55,44.74],[-75.49,44.70],[-75.30,44.78],[-75.20,44.87],
-    [-75.05,44.90],[-74.90,44.95],[-74.62,45.00],[-74.38,45.01],[-74.36,44.72],
-    [-74.42,44.45],[-74.55,44.18],[-74.72,43.99],[-75.05,44.02],[-75.38,44.08],
-    [-75.62,44.18],[-75.80,44.38],[-75.84,44.58],[-75.78,44.80]
-  ];
-  /* St. Lawrence River along the north edge, plus tributaries. */
-  var RIVER = [[-75.95,44.86],[-75.55,44.76],[-75.30,44.80],[-75.20,44.89],
-    [-75.02,44.93],[-74.90,44.97],[-74.60,45.03],[-74.30,45.05]];
-  var TRIBUTARIES = [
-    [[-75.49,44.70],[-75.42,44.60],[-75.47,44.34],[-75.55,44.10]],           /* Oswegatchie */
-    [[-75.20,44.87],[-75.14,44.75],[-75.17,44.60],[-75.10,44.40]],           /* Grasse */
-    [[-74.99,44.79],[-74.99,44.67],[-74.95,44.56],[-74.88,44.35],[-74.80,44.10]] /* Raquette */
-  ];
-
-  var COS = Math.cos(44.5 * Math.PI / 180);
-  function proj(lng, lat) { return { x: (lng + 75.1) * COS, y: -(lat - 44.5) }; }
-  stops.forEach(function (s) { s.w = proj(s.lng, s.lat); });
-  PLACES.forEach(function (p) { p.w = proj(p.lng, p.lat); });
-
-  var ctx = canvas.getContext('2d');
-  var W = 0, H = 0, DPR = 1;
-  function resize() {
-    var r = canvas.parentElement.getBoundingClientRect();
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = Math.max(280, r.width); H = Math.max(320, r.height);
-    canvas.width = W * DPR; canvas.height = H * DPR;
-    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-  }
-  resize();
-  window.addEventListener('resize', function () { resize(); if (reduced || paused) draw(0); });
-
-  function countyScale() {
-    /* Fit the county outline with headroom for the headline panel. */
-    return Math.min(W / 1.28, H / 1.28);
-  }
-  function stopCam(s) {
-    if (s.county) return { x: proj(-75.08, 44.52).x, y: proj(-75.08, 44.52).y, scale: countyScale() };
-    return { x: s.w.x, y: s.w.y, scale: Math.max(countyScale() * 2.6, Math.min(W, H) * 1.55) };
-  }
-  function focusPoint() {
-    /* Town sits upper right of center on desktop, upper center on phones,
-       so the headline and stat card never cover it. */
-    return W < 700 ? { x: W * 0.5, y: H * 0.26 } : { x: W * 0.64, y: H * 0.34 };
-  }
-
-  var TRAVEL = 2600, DWELL = 4400, COUNTY_DWELL = 5200;
-  var idx = 0, phase = 'dwell', phaseStart = performance.now();
-  var camFrom = stopCam(stops[0]), cam = { x: camFrom.x, y: camFrom.y, scale: camFrom.scale };
-  var paused = false, visible = true;
-
-  function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
-
-  /* ---------- stat card ---------- */
-  var el = {};
-  ['flyName','flyType','flyFact','flyPop','flyPopLabel','flyIncome','flyAge','flyDensity',
-   'flyShareBar','flyShareLabel','flyIncBar','flyIncCountyBar','flyNote','flySource','flyBars']
-   .forEach(function (id) { el[id] = document.getElementById(id); });
-  var dotsBox = document.getElementById('flyoverDots');
-  var dots = stops.map(function (s, i) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'fly-dot' + (i === 0 ? ' active' : '');
-    b.setAttribute('aria-label', 'Fly to ' + s.name);
-    b.addEventListener('click', function () { goTo(i); });
-    dotsBox.appendChild(b);
-    return b;
-  });
-
-  function fmt(n) { return n.toLocaleString('en-US'); }
-  function countUp(node, target, render) {
-    if (reduced) { node.textContent = render(target); return; }
-    var start = performance.now(), dur = 1100;
-    (function tick(now) {
-      var t = Math.min(1, (now - start) / dur);
-      node.textContent = render(Math.round(target * easeOut(t)));
-      if (t < 1 && node.dataset.gen === String(countUp.gen)) requestAnimationFrame(tick);
-    })(start);
-  }
-  countUp.gen = 0;
-
-  function showCard(s) {
-    countUp.gen++;
-    var gen = String(countUp.gen);
-    el.flyPop.dataset.gen = gen; el.flyIncome.dataset.gen = gen;
-    dots.forEach(function (d, i) { d.classList.toggle('active', i === idx); });
-    card.classList.remove('card-in'); void card.offsetWidth; card.classList.add('card-in');
-    if (s.county) {
-      el.flyName.textContent = 'St. Lawrence County';
-      el.flyType.textContent = 'County overview';
-      el.flyFact.textContent = "New York State's largest county by land area, bordered by 76 miles of the St. Lawrence River, with the Adirondack Park across its southern third.";
-      el.flyPopLabel.textContent = 'Population, July 1, 2025 estimate';
-      countUp(el.flyPop, COUNTY.pop, fmt);
-      countUp(el.flyIncome, COUNTY.income, function (v) { return '$' + fmt(v); });
-      el.flyAge.textContent = COUNTY.age.toFixed(1);
-      el.flyDensity.textContent = fmt(Math.round(COUNTY.pop / COUNTY.land)) + ' / sq mi';
-      el.flyShareBar.style.width = '100%';
-      el.flyShareLabel.textContent = '32 towns · 1 city · 10 villages · 2,680 sq mi';
-      el.flyIncBar.style.width = '100%'; el.flyIncCountyBar.style.width = '100%';
-      el.flyNote.hidden = false;
-      el.flyNote.textContent = '1,826 employer establishments and 26,395 employees countywide (County Business Patterns 2023). Median home value $121,900.';
-      el.flySource.textContent = 'Sources: U.S. Census Bureau Population Estimates 2025; ACS 2020-2024; County Business Patterns 2023.';
-      return;
-    }
-    var share = s.pop / COUNTY.pop * 100;
-    var density = Math.round(s.pop / s.land);
-    el.flyName.textContent = s.name;
-    el.flyType.textContent = s.type.charAt(0).toUpperCase() + s.type.slice(1) + ' · St. Lawrence County';
-    el.flyFact.textContent = s.fact;
-    el.flyPopLabel.textContent = s.popYear === '2025'
-      ? 'Population, July 1, 2025 estimate' : 'Population, ACS 2020-2024 estimate';
-    countUp(el.flyPop, s.pop, fmt);
-    countUp(el.flyIncome, s.income, function (v) { return '$' + fmt(v); });
-    el.flyAge.textContent = s.age.toFixed(1);
-    el.flyDensity.textContent = fmt(density) + ' / sq mi';
-    el.flyShareBar.style.width = Math.max(2, share * 6) + '%';
-    el.flyShareLabel.textContent = share.toFixed(1) + '% of county population (calculated)';
-    var maxInc = Math.max(s.income, COUNTY.income);
-    el.flyIncBar.style.width = (s.income / maxInc * 100) + '%';
-    el.flyIncCountyBar.style.width = (COUNTY.income / maxInc * 100) + '%';
-    el.flyNote.textContent = s.note;
-    el.flyNote.hidden = !s.note;
-    el.flySource.textContent = 'Sources: U.S. Census Bureau ' +
-      (s.popYear === '2025' ? 'Population Estimates 2025' : 'ACS 2020-2024') +
-      '; income and age ACS 2020-2024; density calculated from 2020 land area.';
-  }
-
-  function goTo(i) {
-    idx = i;
-    camFrom = { x: cam.x, y: cam.y, scale: cam.scale };
-    phase = 'travel'; phaseStart = performance.now();
-    showCard(stops[idx]);
-    if (reduced) { cam = stopCam(stops[idx]); draw(0); }
-  }
-
-  /* ---------- drawing ---------- */
-  function toScreen(w, rot) {
-    var f = focusPoint();
-    var dx = (w.x - cam.x) * cam.scale, dy = (w.y - cam.y) * cam.scale;
-    var c = Math.cos(rot), sn = Math.sin(rot);
-    return { x: f.x + dx * c - dy * sn, y: f.y + dx * sn + dy * c };
-  }
-  function path(points, rot) {
-    ctx.beginPath();
-    points.forEach(function (p, i) {
-      var s = toScreen(proj(p[0], p[1]), rot);
-      if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
-    });
-  }
-
-  function draw(now) {
-    var s = stops[idx];
-    var dwellT = phase === 'dwell'
-      ? Math.min(1, (now - phaseStart) / (s.county ? COUNTY_DWELL : DWELL)) : 0;
-    /* Gentle orbital drift and tilt while dwelling at a stop. */
-    var orbit = reduced ? 0 : dwellT * Math.PI * 2;
-    var rot = reduced ? 0 : Math.sin(orbit) * 0.022;
-    var drift = s.county ? 0.012 : 0.035;
-    var savedCam = { x: cam.x, y: cam.y, scale: cam.scale };
-    if (phase === 'dwell' && !reduced) {
-      cam.x += Math.cos(orbit) * drift / cam.scale * 60;
-      cam.y += Math.sin(orbit) * drift / cam.scale * 60;
-      cam.scale *= 1 + Math.sin(dwellT * Math.PI) * 0.045;
-    }
-
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    var bg = ctx.createRadialGradient(W * 0.6, H * 0.4, 60, W * 0.6, H * 0.4, Math.max(W, H));
-    bg.addColorStop(0, '#0a1626'); bg.addColorStop(0.55, '#060d18'); bg.addColorStop(1, '#04070d');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
-    /* faint graticule dots, slight parallax against the camera */
-    ctx.fillStyle = 'rgba(90,200,255,.10)';
-    var gap = 46, ox = (-cam.x * cam.scale * 0.25) % gap, oy = (-cam.y * cam.scale * 0.25) % gap;
-    for (var gx = ox; gx < W; gx += gap)
-      for (var gy = oy; gy < H; gy += gap) ctx.fillRect(gx, gy, 1.4, 1.4);
-
-    /* county body */
-    path(OUTLINE, rot); ctx.closePath();
-    var fill = ctx.createLinearGradient(0, 0, 0, H);
-    fill.addColorStop(0, 'rgba(28,72,104,.55)');
-    fill.addColorStop(0.6, 'rgba(16,48,66,.55)');
-    fill.addColorStop(1, 'rgba(10,40,38,.6)');
-    ctx.fillStyle = fill; ctx.fill();
-    ctx.strokeStyle = 'rgba(60,212,255,.55)'; ctx.lineWidth = 1.6; ctx.stroke();
-    ctx.strokeStyle = 'rgba(60,212,255,.14)'; ctx.lineWidth = 7; ctx.stroke();
-
-    /* tributaries, then the river glowing along the north edge */
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    TRIBUTARIES.forEach(function (t) {
-      path(t, rot);
-      ctx.strokeStyle = 'rgba(61,255,162,.28)'; ctx.lineWidth = 1.6; ctx.stroke();
-    });
-    path(RIVER, rot);
-    ctx.strokeStyle = 'rgba(61,255,162,.20)'; ctx.lineWidth = 9; ctx.stroke();
-    path(RIVER, rot);
-    ctx.strokeStyle = 'rgba(120,255,205,.85)'; ctx.lineWidth = 2.4; ctx.stroke();
-
-    /* flight path through every stop */
-    ctx.beginPath();
-    stops.slice(1).forEach(function (st, i) {
-      var p = toScreen(st.w, rot);
-      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
-    });
-    ctx.setLineDash([2, 7]);
-    ctx.strokeStyle = 'rgba(90,200,255,.30)'; ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.setLineDash([]);
-
-    /* town nodes and labels */
-    var zoomed = cam.scale > countyScale() * 1.7;
-    PLACES.forEach(function (p) {
-      var pt = toScreen(p.w, rot);
-      if (pt.x < -60 || pt.x > W + 60 || pt.y < -40 || pt.y > H + 40) return;
-      var active = !s.county && p.name === s.name;
-      var r = active ? 5 : 3 + Math.min(3, p.pop / 4000);
-      var glow = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, r * 5);
-      glow.addColorStop(0, active ? 'rgba(255,200,87,.55)' : 'rgba(60,212,255,.40)');
-      glow.addColorStop(1, 'rgba(60,212,255,0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(pt.x, pt.y, r * 5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = active ? '#ffc857' : '#a8ecff';
-      ctx.beginPath(); ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2); ctx.fill();
-      if (!active && (zoomed || p.pop > 3000)) {
-        /* Fade labels that fall under the rails, headline, or stat card. */
-        var fx = pt.x / W, fy = pt.y / H;
-        var underOverlay = fx < 0.17 || fx > 0.83 ||
-          (fx > 0.16 && fx < 0.55 && fy < 0.46) ||
-          (fx > 0.16 && fx < 0.56 && fy > 0.52);
-        ctx.font = '600 11px Inter, sans-serif';
-        ctx.fillStyle = 'rgba(168,236,255,' + (underOverlay ? 0.16 : 0.48) + ')';
-        ctx.fillText(p.name, pt.x + 9, pt.y - 7);
-      }
-    });
-
-    /* active stop: rotating orbit ring plus stat bars glowing up */
-    if (!s.county) {
-      var c = toScreen(s.w, rot);
-      var rise = phase === 'dwell' ? easeOut(Math.min(1, dwellT * 2.4)) : 0;
-      ctx.save();
-      ctx.translate(c.x, c.y);
-      ctx.rotate(reduced ? 0.4 : now * 0.00016);
-      ctx.setLineDash([5, 9]);
-      ctx.strokeStyle = 'rgba(255,200,87,.65)'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.ellipse(0, 0, 58, 24, -0.25, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.strokeStyle = 'rgba(60,212,255,.35)';
-      ctx.beginPath(); ctx.ellipse(0, 0, 84, 34, -0.25, 0, Math.PI * 2); ctx.stroke();
-      ctx.restore();
-
-      var bars = [
-        { label: 'POP', v: s.pop / 9898, color: '#ffc857' },
-        { label: 'INCOME', v: s.income / 73750, color: '#3cd4ff' },
-        { label: 'AGE', v: s.age / 50.5, color: '#3dffa2' }
-      ];
-      bars.forEach(function (b, i) {
-        var bx = c.x + 24 + i * 42, bh = 74 * b.v * rise, by = c.y - 18;
-        var grad = ctx.createLinearGradient(0, by, 0, by - bh);
-        grad.addColorStop(0, 'rgba(60,212,255,.05)');
-        grad.addColorStop(1, b.color);
-        ctx.fillStyle = grad;
-        ctx.fillRect(bx, by - bh, 15, bh);
-        ctx.fillStyle = b.color;
-        ctx.fillRect(bx - 2, by - bh - 2, 19, 2.5);
-        ctx.font = '600 9.5px "JetBrains Mono", monospace';
-        ctx.fillStyle = 'rgba(230,246,255,.9)';
-        ctx.textAlign = 'center';
-        ctx.fillText(b.label, bx + 7.5, by + 14);
-        ctx.textAlign = 'left';
-      });
-      ctx.font = '700 17px Inter, sans-serif';
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(60,212,255,.8)'; ctx.shadowBlur = 14;
-      ctx.fillText(s.name, c.x + 24, c.y - 104 * rise - 6);
-      ctx.shadowBlur = 0;
-    } else {
-      /* county stop: soft pulse at the county center */
-      var cc = toScreen(proj(-75.08, 44.52), rot);
-      var pr = 26 + (reduced ? 0 : Math.sin(now * 0.0016) * 5);
-      ctx.strokeStyle = 'rgba(255,200,87,.5)'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.ellipse(cc.x, cc.y, pr * 1.9, pr * 0.8, -0.25, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = '#ffc857';
-      ctx.beginPath(); ctx.arc(cc.x, cc.y, 4, 0, Math.PI * 2); ctx.fill();
-    }
-
-    /* vignette so overlay text stays readable */
-    var vg = ctx.createLinearGradient(0, 0, W, 0);
-    vg.addColorStop(0, 'rgba(4,7,13,.72)');
-    vg.addColorStop(0.42, 'rgba(4,7,13,.18)');
-    vg.addColorStop(1, 'rgba(4,7,13,.30)');
-    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
-    var vg2 = ctx.createLinearGradient(0, H * 0.45, 0, H);
-    vg2.addColorStop(0, 'rgba(4,7,13,0)');
-    vg2.addColorStop(1, 'rgba(4,7,13,.66)');
-    ctx.fillStyle = vg2; ctx.fillRect(0, 0, W, H);
-
-    cam = savedCam;
-  }
-
-  /* ---------- loop ---------- */
-  function frame(now) {
-    if (!paused && visible && !document.hidden) {
-      var s = stops[idx];
-      if (phase === 'travel') {
-        var t = Math.min(1, (now - phaseStart) / TRAVEL);
-        var target = stopCam(s), e = easeInOut(t);
-        /* arc: pull back mid-flight, settle in at the town */
-        var arc = Math.sin(t * Math.PI) * 0.30;
-        cam.x = camFrom.x + (target.x - camFrom.x) * e;
-        cam.y = camFrom.y + (target.y - camFrom.y) * e;
-        var logScale = Math.log(camFrom.scale) + (Math.log(target.scale) - Math.log(camFrom.scale)) * e;
-        cam.scale = Math.exp(logScale) * (1 - arc);
-        if (t >= 1) { phase = 'dwell'; phaseStart = now; cam = target; }
-      } else if (now - phaseStart > (s.county ? COUNTY_DWELL : DWELL)) {
-        goTo((idx + 1) % stops.length);
-      }
-      draw(now);
-    }
-    requestAnimationFrame(frame);
-  }
-
-  var pauseBtn = document.getElementById('flyoverPause');
-  if (pauseBtn) {
-    pauseBtn.addEventListener('click', function () {
-      paused = !paused;
-      pauseBtn.textContent = paused ? 'Play flyover' : 'Pause flyover';
-      pauseBtn.setAttribute('aria-pressed', String(paused));
-      if (!paused) phaseStart = performance.now();
-    });
-  }
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (en) {
-      visible = en[0].isIntersecting;
-      if (visible) phaseStart = performance.now();
-    }).observe(canvas);
-  }
-
-  showCard(stops[0]);
-  if (reduced) {
-    /* Static county view, no camera movement. Dots still jump between stops. */
-    if (pauseBtn) pauseBtn.hidden = true;
-    draw(0);
-  } else {
-    requestAnimationFrame(frame);
-  }
+(()=>{
+'use strict';
+function init(){
+ const root=document.querySelector('.hero .flyover-tour');
+ if(!root)return;
+ const $=q=>root.querySelector(q), canvas=$('canvas'), c=canvas.getContext('2d');
+ if(!c)return;
+ const stops=[["St. Lawrence County", "county", 0.0, 0.0, 105488, 62850, 39.3, "North Country, New York."],
+ ["Ogdensburg", "city", 44.6948, -75.4863, 9123, 61824, 42.5, "Only city in the county, on the St. Lawrence River at the Oswegatchie mouth."],
+ ["Heuvelton", "village", 44.6156, -75.4067, 706, 63542, 46.9, "Small village on the Oswegatchie River."],
+ ["Canton", "village", 44.6, -75.1666, 6894, 62054, 21.9, "County seat and college town on the Grasse River."],
+ ["Madrid", "town", 44.75, -75.1333, 1713, 64083, 36.4, "Farming town on the Grasse River. Town-level stats, point is the hamlet."],
+ ["Waddington", "village", 44.8664, -75.2042, 925, 73750, 44.2, "River village on the St. Lawrence, known for bass fishing."],
+ ["Massena", "village", 44.9281, -74.8919, 9898, 51458, 42.6, "Seaway town near the St. Lawrence River and the Canadian border crossings."],
+ ["Norwood", "village", 44.7519, -74.9947, 1521, 54375, 49.3, "Small village on the Raquette River north of Potsdam."],
+ ["Potsdam", "village", 44.6708, -74.9835, 8019, 34546, 21.7, "College town on the Raquette River, built in local red Potsdam sandstone."],
+ ["Colton", "town", 44.5536, -74.9386, 1483, 69156, 50.5, "Large Adirondack foothills town on the Raquette River. Town-level stats."],
+ ["Star Lake", "hamlet", 44.1556, -75.0431, 713, 57917, 49.8, "Adirondack hamlet by Star Lake in the southern county. Population from ACS 2020-2024."],
+ ["Gouverneur", "village", 44.3345, -75.4694, 3560, 35752, 39.9, "Village on the Oswegatchie River in the county's southwest."]];
+ // Local equirectangular projection, origin 45 N, 75 W
+ const points=stops.map(([, ,lat,lng],i)=>i?[864+715*(lng+75),151+1004*(45-lat)]:[651,605]);
+ const clamp=t=>Math.min(1,Math.max(0,t)),ease=t=>t*t*(3-2*t),out=t=>1-(1-clamp(t))**3;
+ const coast='M184 582 L205 570 210 559 227 554 243 556 261 544 283 542 297 534 312 535 343 520 361 516 375 505 392 506 409 493 423 493 445 483 455 472 473 470 489 454 503 452 517 437 538 430 564 409 574 393 598 378 624 362 644 346 650 326 667 321 686 302 703 300 717 282 728 281 747 269 760 246 774 249 789 227 802 224 819 210 837 213 854 205 872 189 891 189 911 176 937 178 950 166 971 171 989 161 1002 163 1016 152 1037 150 1052 139 1081 137';
+ const border=new Path2D(coast+' L1092 335 1098 335 1103 468 1101 468 1111 664 1118 807 1127 1059 761 1076 760 1039 707 1044 704 988 672 990 669 938 602 965 402 759 371 790 344 760 333 770 Z');
+ const water=new Path2D(coast+' L1091 122 1056 121 1025 140 992 144 961 157 921 159 889 166 855 182 818 184 798 195 769 226 739 249 700 268 666 300 638 311 630 336 585 365 556 386 530 414 490 435 464 453 441 457 415 479 370 490 342 504 293 521 251 529 212 546 171 568 Z');
+ const streams=[
+ 'M1079 149 Q1045 182 1026 178 T987 195 Q941 181 939 222 T890 229 Q875 245 890 273 T876 325 Q860 333 858 355 T868 401 Q852 427 863 441 T876 482 Q878 515 891 526 T908 599 Q942 633 933 665 T968 705 L997 714 1011 750 1044 773 1050 819 1093 862 1073 917 1110 985',
+ 'M1020 151 Q1004 185 981 188 T941 211 Q911 216 901 241 T860 261 Q818 291 815 323 T770 373 Q758 383 769 402 T759 445 Q744 459 755 475 T745 518 L745 553 Q730 575 755 606 T794 657 Q807 673 784 688 T816 728 L806 752 861 804 886 861 939 901',
+ 'M517 435 Q519 452 538 457 T555 482 Q588 482 575 508 T578 537 Q537 533 515 562 T478 614 Q476 645 450 660 T463 701 Q482 733 537 741 Q559 755 536 776 T531 798 Q555 800 573 776 T616 772 Q659 755 656 785 T699 823 L672 847 730 898 749 889 753 947 785 956 806 994 866 1013 901 1057',
+ 'M580 525 Q592 549 597 578 T629 618 L611 641 644 647 664 685 701 710 741 726',
+ 'M1031 152 Q1003 211 1024 239 T974 324 Q938 349 966 387 T997 447 L973 495 989 549 1040 601 1033 683'];
+ const roads=['M421 899L531 819 543 795 614 722 658 635 692 609 745 553 796 520 876 482 955 453 1026 413 1112 390',
+ 'M517 435L547 455 579 524 621 534 679 556 745 553 776 601 804 680 798 730 828 798 860 974',
+ 'M286 564L404 511 517 435 594 399 717 285 780 270 844 228 941 213 1036 192 1089 157',
+ 'M518 436L552 437 621 427 670 404 769 402 868 401 969 380 1100 352',
+ 'M717 285L729 335 769 402 805 421 876 482 892 555 908 599 953 685 969 761 1035 851 1080 1032',
+ 'M941 213L931 261 894 306 868 401 876 482 852 565 843 646 785 677 717 750 695 820 760 930 833 975 895 990',
+ 'M517 435L478 531 486 580 453 647 483 723 543 795 621 775 670 812 711 864',
+ 'M745 553L766 484 769 402 818 333 894 306 963 341 1026 413'];
+ // Bake illustrative relief once, with finer ridges toward the Adirondacks.
+ function terrain(){
+ const tile=document.createElement('canvas');tile.width=tile.height=1600;
+ const g=tile.getContext('2d'),img=g.createImageData(1600,1600),a=img.data;
+ let seed=47;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const noise=Float32Array.from({length:65536},rand);
+ function sample(x,y){
+ const i=x|0,j=y|0,u=ease(x-i),v=ease(y-j),k=(i+256*j)&65535;
+ return (noise[k]*(1-u)+noise[(k+1)&65535]*u)*(1-v)+(noise[(k+256)&65535]*(1-u)+noise[(k+257)&65535]*u)*v;
+ }
+ const last=new Float32Array(1600);
+ for(let y=0;y<1600;y++){
+ let prev=0;
+ for(let x=0;x<1600;x++){
+ const k=4*(y*1600+x),m=clamp((y+x*.39-690)/920),h=sample(x/232,y/202)*95+sample(x/76,y/86)*34+sample(x/36,y/42)*16+sample(x/17,y/21)*8+sample(x/7,y/9)*4+sample(x/3,y/3)*2;
+ const l=(h-prev+(h-last[x])*.7)*(8+21*m)+rand()*9+(h%7<.78?13:0)+h*.18;
+ prev=last[x]=h;
+ a[k]=9+l*.38;a[k+1]=44+l*.92+m*8;a[k+2]=63+l-m*6;a[k+3]=255;
+ }}
+ g.putImageData(img,0,0);
+ g.setTransform(1.6,0,0,1.6,-256,-160);
+ g.lineCap=g.lineJoin='round';
+ function stroke(path,color,w){g.strokeStyle=color;g.lineWidth=w;g.stroke(path)}
+ g.globalCompositeOperation='destination-in';g.fill(border);
+ g.globalCompositeOperation='source-atop';
+ for(const r of roads)stroke(new Path2D(r),'#bbdbcb70',1.3);
+ for(const s of streams){
+ const p=new Path2D(s);stroke(p,'#002439',5);stroke(p,'#48c3dd',2.5);
+ }
+ g.fillStyle='#1688ae';
+ for(const [x,y,w,h] of [[971,714,13,23],[1026,772,10,27],[612,614,9,25],[695,788,6,21],[875,421,4,10],[1038,972,18,30],[948,932,8,17]]){
+ g.save();g.translate(x,y);g.rotate(-.55);g.beginPath();
+ for(let j=0;j<60;j++){
+ const a=j*Math.PI/30,r=.77+.14*Math.sin(a*5+x)+.09*Math.cos(11*a)+rand()*.23;
+ g.lineTo(w*r*Math.cos(a),h*r*Math.sin(a))}
+ g.closePath();g.fill();g.restore()}
+ g.globalCompositeOperation='source-over';
+ g.fillStyle='#179abb';g.fill(lake);g.fill(water);stroke(water,'#66e7fc',1.6);
+ stroke(border,'#8be3ed',2);
+ return tile;
+ }
+ let tile,W,H,dpr;
+ const card=$('.flyover-card'),numbers=root.querySelectorAll('strong'),bars=root.querySelectorAll('.flyover-chart div');
+ const motion=matchMedia('(prefers-reduced-motion: reduce)'),toggle=$('.flyover-toggle');
+ let index=0,from=0,time=2600,paused=motion.matches,visible=false,raf=0,last=0,shown=-1,complete=false;
+ const format=n=>n.toLocaleString('en-US');
+ const dots=stops.map(([name],i)=>{
+ const b=document.createElement('button');b.type='button';b.title=name;b.setAttribute('aria-label','Show '+name);
+ b.onclick=()=>jump(i);$('.flyover-nav').append(b);return b;
+ });
+ function stats(i,t){
+ if(shown===i&&t>1100&&complete)return;
+ complete=t>=950;
+ const [name,type,,,pop,income,age,fact]=stops[i];
+ if(shown!==i){
+ shown=i;
+ $('.flyover-type').textContent=type+' · New York';
+ $('h2').textContent=name;
+ numbers[1].textContent='$'+format(income);numbers[2].textContent=age;
+ $('.flyover-note').textContent=i?(['Potsdam','Canton'].includes(name)?'College town: figures reflect a large student population.':fact)+ ' Income '+Math.abs(100*(income/62850-1)).toFixed(1)+'% '+(income>62850?'above':'below')+' county (calculated).':'1,826 employer establishments · 26,395 employees (2023).';
+ const values=i?[income,62850]:[71.9,16.9];
+ bars.forEach((el,j)=>{
+ const label=i?['Local income','County income'][j]:['Homeownership','Poverty rate'][j];
+ el.innerHTML='<span>'+label+'</span><i><b style="width:'+(i?100*values[j]/Math.max(...values):values[j])+'%"></b></i>'+(i?'$'+format(values[j]):values[j].toFixed(1)+'%');
+ });
+ dots.forEach((b,k)=>b.setAttribute('aria-current',String(k===i)));
+ }
+ numbers[0].textContent=format(Math.round(pop*out(t/900)));
+ bars.forEach((el,j)=>el.querySelector('b').style.transform='scaleX('+out((t-j*120)/750)+')');
+ }
+ const duration=7300,flight=2600;
+ // All geometry below shares the county's projected coordinate system.
+ const sites={
+  1:[526,465,27,.04],6:[962,222,21,.43],
+  5:[713,272,13,.29],10:[831.7,997.8,68,-.08]
+ };
+ const lake=new Path2D('M825 998Q824 996 827 996L828 994 830 995Q832 992 833 994L835 995Q837 993 838 996L837 997Q840 998 837 999L835 1001 833 999Q831 998 829 1000L828 999Z');
+ const E=t=>ease(clamp(t));
+ function pose(i,t){
+ const u=E(t/4700),s=sites[i];
+ if(s){
+ const [x,y,z,a]=s;
+ return [x+(i===10?1.6:i===5?12:6)*(u-.5),y,z*(.94+.1*u),a+.16*(u-.5)]
+ }
+ const [x,y]=points[i];
+ return [x,y,i?2.65+.16*u:1,(i?.13:.045)*(2*u-1)]
+ }
+ let origin=pose(0,0);
+ function camera(){
+ if(motion.matches)return pose(0,2350);
+ if(time>=flight)return pose(index,time-flight);
+ const t=time/flight,b=pose(index,0),v=origin;
+ const u=E((t-.16)/.68),arc=Math.sin(Math.PI*u);
+ const dx=b[0]-v[0],dy=b[1]-v[1],wide=Math.min(2.4,900/(Math.hypot(dx,dy)+90),v[2],b[2]);
+ const zoom=wide*(v[2]/wide)**(1-E(t/.48))*(b[2]/wide)**E((t-.52)/.48);
+ return [v[0]+dx*u+dy*.1*arc,v[1]+dy*u-dx*.1*arc,zoom,v[3]+(b[3]-v[3])*E(t)+.09*arc]
+ }
+ function jump(i){
+ origin=camera();from=index;index=i;time=paused||motion.matches?flight+1000:0;
+ dots.forEach((b,k)=>b.setAttribute('aria-current',String(k===i)));
+ draw();sync()
+ }
+ const strips={1:[524.235,472.154,541.302,467.895],6:[971.681,221.251,979.697,208.089]};
+ const cache={};
+ function ground(id){
+ if(cache[id])return cache[id];
+ const [x,y,z]=sites[id],r=1600/z,t=document.createElement('canvas');
+ t.width=t.height=1536;
+ const g=t.getContext('2d'),k=768/r;
+ g.setTransform(k,0,0,k,768-x*k,768-y*k);
+ let seed=id;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const stroke=(p,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.stroke(p)};
+ g.save();if(id!==5)g.clip(border);g.fillStyle='#103044';g.fillRect(x-r,y-r,2*r,2*r);
+ g.save();g.translate(x,y);g.rotate(id===5?-.54:-.22);
+ for(let j=-20;j<20;j++)for(let i=-20;i<20;i++){
+ g.fillStyle=['#15384a','#133547','#123348','#164050','#123c47'][Math.floor(rand()*5)];
+ g.fillRect(i*r/12,j*r/12,r/12-.025,r/12-.025)
+ }
+ g.restore();
+ for(let j=0;j<1800;j++){
+ const X=x+(rand()*2-1)*r,Y=y+(rand()*2-1)*r;
+ for(let i=0;i<18;i++){
+ let a=X+rand()*r*.057,b=Y+rand()*r*.055;
+ g.fillStyle='#081e2b80';g.beginPath();g.arc(a,b,r*.006,0,7);g.fill();
+ g.fillStyle=rand()>.5?'#25605e99':'#22546b88';g.beginPath();g.arc(a-r*.001,b-r*.003,r*.005,0,7);g.fill()
+ }}
+ for(const p of roads)stroke(new Path2D(p),'#84b1b890',r*.003);
+ for(const p of streams){const line=new Path2D(p);stroke(line,'#2f8bab',.8);stroke(line,'#126688',.69)}
+ const [tx,ty]=points[id];g.save();g.translate(tx,ty);g.rotate(id===5?-.44:-.15);
+ if(id!==10)for(let j=-7;j<=7;j++)for(let i=-8;i<=8;i++){
+ if(i*i+j*j>24+rand()*39||rand()<.12)continue;
+ const a=i*1.6,b=j*1.1;
+ g.strokeStyle='#7598a25c';g.lineWidth=.055;g.strokeRect(a,b,1.6,1.1);
+ for(let n=0;n<10;n++){if(rand()<.21)continue;
+ g.fillStyle=rand()<.14?'#b29c70':'#517582';
+ g.fillRect(a+.15+n%5*.27,b+.2+Math.floor(n/5)*.45,.12+rand()*.09,.17)
+ }}
+ g.restore();g.restore();
+ if(id===5){g.save();g.translate(712,265);g.rotate(-.51);
+ g.fillStyle='#05132177';g.fillRect(-200,-160,400,160);g.restore()}
+ 
+ if(id===5||id===10){
+ const p=id===5?water:lake;
+ g.fillStyle='#13658c';g.fill(p);stroke(p,'#2aa8bf',r*.022);stroke(p,'#88d8da',r*.004);
+ g.save();g.clip(p);
+ for(let j=0;j<8500;j++){
+ const a=x+(rand()*2-1)*r,b=y+(rand()*2-1)*r;
+ g.fillStyle=rand()<.4?'#61cbea42':'#062f594d';g.fillRect(a,b,r*rand()*.038,r*.0018)
+ }
+ g.restore()
+ }
+ g.setTransform(1,0,0,1,0,0);
+ g.globalCompositeOperation='destination-in';
+ const feather=g.createRadialGradient(768,768,485,768,768,767);
+ feather.addColorStop(0,'#000');feather.addColorStop(1,'#0000');
+ g.fillStyle=feather;g.fillRect(0,0,1536,1536);
+ return cache[id]=t
+ }
+ function local(id,t,z){
+ const [x,y,zoom]=sites[id],r=1600/zoom;
+ c.save();c.globalAlpha=E((z-2.8)/(zoom*.44));
+ if(!c.globalAlpha){c.restore();return}
+ c.drawImage(ground(id),x-r,y-r,2*r,2*r);
+ const path=(d,f)=>{c.fillStyle=f;c.fill(new Path2D(d))};
+ const line=(d,f,w)=>{c.strokeStyle=f;c.lineWidth=w;c.stroke(new Path2D(d))};
+ const box=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
+ const dot=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+ const metal=c.createLinearGradient(0,-.5,0,.5);
+ metal.addColorStop(0,'#8fb1cb');metal.addColorStop(.45,'#fff');metal.addColorStop(1,'#87abc0');
+ if(strips[id]){
+ const [ax,ay,bx,by]=strips[id],L=Math.hypot(bx-ax,by-ay);
+ if(id===6){
+ const cross='M968.046 216.825L978.773 214.212';
+ line(cross,'#0a1826',1.08);line(cross,'#41596a',.91);
+ c.setLineDash([.48,.44]);line(cross,'#c6dfec',.067);c.setLineDash([])
+ }
+ c.translate(ax,ay);c.rotate(Math.atan2(by-ay,bx-ax));
+ box(-.55,-1.48,L+1.1,2.96,'#143e45');
+ line('M.4 0L1 2.2H'+(L-1)+'L'+(L-.4)+' 0','#587282',.5);
+ box(6,1.8,5,2.35,'#425c6c');
+ for(let j=0;j<4;j++){box(6.3+j*1.25,3.4,1,.9,'#162b38');box(6.21+j*1.25,3.24,1,.85,'#89a2ae')}
+ box(0,-.92,L,1.84,'#0a1826');box(.06,-.81,L-.12,1.62,'#324557');
+ for(const s of [-1,1]){
+ box(.15,s*.73,L-.3,.044,'#d7ecf7');
+ for(let j=.2;j<L;j+=.64)dot(j,s*.97,.062,'#fff8c9');
+ for(let j=0;j<4;j++){box(.15,s*(.12+j*.15),.63,.08,'white');box(L-.78,s*(.12+j*.15),.63,.08,'white')}
+ box(3.2,s*.46,.84,.14,'white')
+ }
+ for(let j=2.5;j<L-2;j+=1.17)box(j,-.038,.64,.076,'white');
+ c.save();c.translate(1.63,0);c.rotate(Math.PI/2);c.fillStyle='white';c.textAlign='center';c.font='bold 10px Arial';c.scale(.077,.077);c.fillText(id===1?'09':'05',0,3);c.restore();
+ const dt=t-2.72,roll=Math.max(0,dt),d=3.62+5.82*dt-.79*roll*roll;
+ const alt=Math.max(0,-dt)*1.66*(1-.66*E((dt+1)/1));
+ c.translate(d,0);
+ function jet(shadow){
+ const body=shadow?'#06111a':metal,trim=shadow?body:'#19afbe';
+ path('M.9 -.16L-.63 -2.45L-.94 -2.54L-.41 -.19L-.41 .19L-.94 2.54L-.63 2.45L.9 .16Z',body);
+ path('M-1.36 -.1L-2.14 -.94H-2.36L-2.11 0L-2.36 .94H-2.14L-1.36 .1Z',trim);
+ for(let s of [-1,1]){
+ box(.04,s*1-.17,.82,.34,body);box(.76,s*1-.17,.12,.34,'#253d50');
+ }
+ path('M-2.5 0Q-1.7 -.34 -.6 -.34H1.55Q2.34 -.34 2.72 0Q2.34 .34 1.55 .34H-.6Q-1.7 .34 -2.5 0Z',body);
+ if(shadow)return;
+ path('M-2.63 0L-1.2 -.14L-1.1 0L-1.2 .14Z',trim);
+ path('M1.93 -.25Q2.42 0 1.93 .25L1.8 .19Q2.08 0 1.8 -.19Z','#15344e');
+ for(const s of [-1,1]){
+ for(let j=0;j<12;j++)box(-.94+j*.21,s*.26,.09,.045,'#28495d');
+ dot(-.82,2.48*s,.083,s<0?'#ff796c':'#56ffbc')
+ }
+ }
+ c.save();c.translate(alt*.37+.09,alt*.35+.12);c.globalAlpha*=.46+.3*E(1-alt);jet(true);c.restore();
+ c.translate(-alt*.29,-alt);c.scale(1+alt*.025,1+alt*.025);jet(false);
+ if(roll>0&&roll<.58)for(let i=0;i<8;i++)for(let s of [-1,1])dot(-.5-roll*(i+.8),s*(.47+roll*i*.1),.06+roll*.45,'rgba(225,245,255,'+(.24*(1-roll/.58))+')')
+ }else{
+ const canoe=id===10;
+ c.save();c.clip(canoe?lake:water);
+ const route=v=>canoe?[828.3+v*1.32,997.23+.25*Math.sin(v*.86)]:[686+v*11.1,291-v*6.05-2.3*Math.sin((v-1.52)*1.63)];
+ const [X,Y]=route(t),[A,B]=route(t+.01);
+ const size=canoe?.62:3.3;
+ for(let j=0;j<180;j++){
+ const p=(j/180+t*.78)%1;
+ const [u,v]=route(t-(canoe?.75:.43)-p*(canoe?1.7:1.38));
+ for(const sign of [-1,1]){
+ const offset=sign*size*(.24+p*1.55+.08*Math.sin(46*j));
+ dot(u+(canoe?0:.38*offset),v+offset,size*(.033+.043*Math.cos(7*j)**2),'rgba(202,248,255,'+(.68*(1-p))+')')
+ }}
+ c.translate(X,Y);c.rotate(Math.atan2(B-Y,A-X));c.scale(size,size);
+ for(let j=0;j<65;j++){
+ const p=(j/65+t*.85)%1;
+ for(let s of [-1,1])dot(-1.4-p*1.6,s*(.14+.22*Math.sin(j*22)),.09,'rgba(199,251,255,'+(.48*(1-p))+')')
+ }
+ path('M-1.7 -.48Q.94 -.72 1.95 0Q.94 .72 -1.7 .48Z','#08273c');
+ if(canoe){
+ path('M-2 0Q0 -1.04 2 0Q0 1.04 -2 0Z','#ffd68b');path('M-1.73 0Q0 -.88 1.73 0Q0 .88 -1.73 0Z','#a04e33');
+ box(-.35,-.36,.53,.72,'#ff933f');dot(-.19,0,.26,'#142735');
+ c.rotate(.7*Math.sin(4*t));box(-.05,-.42,.1,1.83,'#ffdfad');box(-.14,1.15,.28,.58,'#ffc278')
+ }else{
+ path('M-1.58 -.56Q1 -.73 1.96 0Q1 .73 -1.58 .56Z','#f2fbff');
+ box(-1.37,-.41,1.9,.82,'#335573');box(-2,-.24,.54,.48,'#0d1927');
+ box(-.74,-.36,.52,.7,'#8aa8b5');dot(-.36,-.18,.19,'#152634');
+ path('M.08 -.5L.65 -.39V.39L.08 .5Z','#63d5e3');
+ box(.89,-.15,.5,.3,'#84a6b3')
+ }
+ c.restore()
+ }
+ c.restore()
+ }
+ function draw(){
+ if(!W||!H)return;
+ tile=tile||terrain();
+ const [x,y,z,a]=camera(),cs=Math.cos(a),sn=Math.sin(a),sy=.69,
+ h=card.offsetTop,cx=W/2,cy=h*.51,scale=Math.min(W*.73/980,h*.86/665)*z;
+ const project=([X,Y])=>[cx+scale*((X-x)*cs-(Y-y)*sn),cy+scale*sy*((X-x)*sn+(Y-y)*cs)];
+ c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+ c.save();c.translate(cx,cy);c.scale(scale,scale*sy);c.rotate(a);c.translate(-x,-y);
+ c.fillStyle='#6db0bf30';
+ for(let i=-900;i<2300;i+=42)for(let j=-600;j<2000;j+=42)c.fillRect(i,j,1.6/scale,1.6/scale);
+ c.save();c.translate(0,11/scale);c.fillStyle='#092c42';c.strokeStyle='#23536b';c.lineWidth=1/scale;c.fill(border);c.stroke(border);c.restore();
+ c.drawImage(tile,160,100,1000,1000);
+ const site=time<flight*.5?from:index;
+ if(sites[site]&&z>2.8)local(site,time<flight*.5?4.7:Math.max(0,(time-flight)/1000),z);
+ c.restore();
+ const u=clamp(time/flight);
+ if(from&&index&&u<1&&!motion.matches){
+ const [l,m]=project(points[from]),[r,s]=project(points[index]);
+ c.beginPath();c.moveTo(l,m);
+ for(let j=1;j<=50;j++){
+ const f=ease(u)*j/50;c.lineTo(l+(r-l)*f,m+(s-m)*f-Math.sin(f*Math.PI)*h*.15)}
+ c.strokeStyle='rgba(157,255,239,'+Math.sin(Math.PI*u)+')';c.lineWidth=1.6;c.stroke();
+ }
+ const active=u<.77?from:index,small=h<310;
+ const taken=[];
+ function dot(X,Y,r,color){c.fillStyle=color;c.beginPath();c.arc(X,Y,r,0,Math.PI*2);c.fill()}
+ for(let i=1;i<points.length;i++){
+ const [X,Y]=project(points[i]),on=i===active;
+ if(Y>h||Y<0)continue;
+ let glow=c.createRadialGradient(X,Y,0,X,Y,on?37:16);
+ glow.addColorStop(0,on?'#65ffe6cc':'#42eaffaa');glow.addColorStop(1,'#00dcff00');
+ dot(X,Y,on?37:16,glow);
+ if(on){c.strokeStyle='#7effda';c.lineWidth=1.2;c.beginPath();c.ellipse(X,Y,14,10,0,0,7);c.stroke()}
+ dot(X,Y,on?6:4,'#052033');dot(X,Y,on?4.6:2.8,on?'#72ffca':'#aeffff');
+ }
+ const order=[active,1,6,8,11,10,3,5,9,2,4,7];
+ for(const i of new Set(order)){
+ if(!i)continue;
+ const [X,Y]=project(points[i]),name=stops[i][0],on=i===active;
+ if(!on&&z<1.45&&![1,6,8,11,10,3].includes(i))continue;
+ c.font=(on?'600 '+(small?15:18):'500 '+(small?10:13))+'px Inter, Arial';
+ const w=c.measureText(name).width/2+5;
+ const ty=Y+(on&&(i===5||i===10)&&z>5?40:on?-35:-12);
+ if(ty<17||ty>h-15||Math.abs(X-cx)+w>W*.378)continue;
+ if(!on&&active&&Math.abs(X-cx)<46&&Y<cy-17&&Y>cy-52)continue;
+ if(!on&&(taken.some(([l,m,n])=>Math.abs(l-X)<n+w&&Math.abs(m-ty)<24)||points.slice(1).some(p=>{const [l,m]=project(p);return Math.abs(l-X)<w&&Math.abs(m-ty)<10})))continue;
+ taken.push([X,ty,w]);
+ c.textAlign='center';c.lineJoin='round';c.strokeStyle='#061726de';c.lineWidth=4;
+ if(on){c.strokeStyle='#90ffe3';c.lineWidth=1;c.beginPath();c.moveTo(X,Y+Math.sign(ty-Y)*9);c.lineTo(X,ty-Math.sign(ty-Y)*12);c.stroke();c.strokeStyle='#061726';c.lineWidth=5}
+ c.strokeText(name,X,ty);c.fillStyle=on?'#bcffec':'#e1f5ff';c.fillText(name,X,ty);
+ }
+ if(z<1.38&&!small){
+ const [l,m]=project([339,439]);c.save();c.translate(l,m);c.rotate(-.34+a);c.font='italic 12px Georgia';c.fillStyle='#8bd4e6';c.textAlign='center';c.fillText('St. Lawrence River',0,0);c.restore()}
+ if(u>=.77)stats(index,motion.matches?1000:Math.max(0,time-flight+600));
+ }
+ function resize(){
+ dpr=Math.min(devicePixelRatio||1,2);W=canvas.clientWidth;H=canvas.clientHeight;
+ canvas.width=W*dpr;canvas.height=H*dpr;draw();
+ }
+ function tick(now){
+ if(last)time+=Math.min(now-last,100);last=now;
+ if(time>=duration){origin=pose(index,4700);from=index;index=(index+1)%stops.length;time-=duration}
+ draw();raf=requestAnimationFrame(tick);
+ }
+ function sync(){
+ cancelAnimationFrame(raf);last=0;
+ toggle.setAttribute('aria-label',paused?'Play flyover':'Pause flyover');
+ if(!paused&&visible&&!document.hidden)raf=requestAnimationFrame(tick);
+ }
+ toggle.onclick=()=>{paused=!paused;sync()};
+ motion.addEventListener('change',()=>{paused=motion.matches;jump(index)});
+ document.addEventListener('visibilitychange',sync);
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(root);
+ new ResizeObserver(resize).observe(canvas);resize();sync();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
