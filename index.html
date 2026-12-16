@@ -26,6 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;family=Orbitron:wght@500;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/refresh.css">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"ProfessionalService","name":"SLAIC Systems","alternateName":"St. Lawrence AI Connections","url":"https://slick-beep.github.io/","email":"slaic.hq@gmail.com","telephone":"+1-315-244-4155","description":"Custom dashboards, trackers, and automations for businesses in St. Lawrence County and the North Country. Based in Potsdam, NY.","address":{"@type":"PostalAddress","addressLocality":"Potsdam","addressRegion":"NY","addressCountry":"US"},"areaServed":["Potsdam, NY","Canton, NY","Massena, NY","Ogdensburg, NY","St. Lawrence County, NY"],"logo":"https://slick-beep.github.io/assets/logo.svg","image":"https://slick-beep.github.io/assets/og-image.png"}
   </script>
@@ -41,7 +42,7 @@
       <a href="#demos">Demos</a>
       <a href="#flows">How it works</a>
       <a href="#process">Process</a>
-      <a href="/blog/">Blog</a>
+      <a href="blog/">Blog</a>
       <a class="nav-cta" href="#contact">Contact</a>
     </nav>
   </header>
@@ -69,7 +70,97 @@
    <p class="hero-hint">Everything on this page opens. Click a label, a card, a row.</p>
    <p class="hero-clock"><span id="hudClock">Potsdam time</span> <span id="hudDate"></span></p>
   </header>
-  <div class="flyover-tour" role="group" aria-label="St. Lawrence County flyover">
+  <div class="dash-visual" role="img" aria-label="Animated demo dashboard with revenue chart, job tracker, lead alert, and inventory gauge. Demo data.">
+   <div class="dash-glow" aria-hidden="true" data-parallax="0.10"></div>
+   <div class="dash-panel" data-parallax="0.035">
+    <div class="dash-head"><span>Business Pulse</span><span class="demo-tag">DEMO DATA</span></div>
+    <div class="dash-kpis">
+     <div><small>Revenue this week</small><strong class="dash-count" data-count="10850" data-prefix="$">$10,850</strong><em class="dash-up">▲ 12%</em></div>
+     <div><small>Open jobs</small><strong class="dash-count" data-count="14">14</strong><em>3 due today</em></div>
+     <div><small>Follow-ups due</small><strong class="dash-count dash-gold" data-count="3">3</strong><em>next at 2:00 PM</em></div>
+    </div>
+    <svg class="dash-chart" viewBox="0 0 560 210" aria-hidden="true" focusable="false">
+     <g stroke="rgba(177,194,210,.14)"><path d="M24 40H536M24 90H536M24 140H536M24 186H536"/></g>
+     <g fill="rgba(98,220,235,.20)"><rect class="dash-bar" x="52" y="132" width="34" height="54" rx="5"/><rect class="dash-bar" x="132" y="118" width="34" height="68" rx="5"/><rect class="dash-bar" x="212" y="126" width="34" height="60" rx="5"/><rect class="dash-bar" x="292" y="98" width="34" height="88" rx="5"/><rect class="dash-bar" x="372" y="84" width="34" height="102" rx="5"/><rect class="dash-bar" x="452" y="104" width="34" height="82" rx="5"/></g>
+     <path class="dash-area" d="M40 158 L124 142 L208 150 L292 118 L376 104 L460 66 L528 88 L528 190 L40 190 Z" fill="rgba(66,214,170,.12)"/>
+     <path class="dash-line" d="M40 158 L124 142 L208 150 L292 118 L376 104 L460 66 L528 88" fill="none" stroke="#62DCEB" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+     <circle class="dash-point" cx="460" cy="66" r="6" fill="#F0F6FC"/><circle class="dash-ring" cx="460" cy="66" r="13" fill="none" stroke="rgba(98,220,235,.55)" stroke-width="2"/>
+     <text x="402" y="44" fill="#F0F6FC" font-size="15" font-weight="600">Sat $2,240</text>
+     <g fill="#93AABE" font-size="12"><text x="40" y="206">Mon</text><text x="276" y="206">Thu</text><text x="504" y="206">Sun</text></g>
+    </svg>
+    <div class="dash-jobs" aria-hidden="true">
+     <div class="dash-job"><span class="dash-dot dot-cyan"></span><span>Seaway Diner catering quote</span><b class="dash-status" data-status>Quoted</b></div>
+     <div class="dash-job"><span class="dash-dot dot-emerald"></span><span>Raquette Valley Hardware order</span><b class="dash-status">In progress</b></div>
+     <div class="dash-job"><span class="dash-dot dot-gold"></span><span>Grasse River Auto follow-up</span><b class="dash-status">Due today</b></div>
+    </div>
+   </div>
+   <div class="dash-float dash-alert" data-parallax="0.11" aria-hidden="true"><span class="dash-alert-dot"></span><span><strong>New lead captured</strong><small>Form to sheet to alert, done</small></span></div>
+   <div class="dash-float dash-inventory" data-parallax="-0.06" aria-hidden="true"><small>Inventory</small><strong>86% stocked</strong><span class="dash-gauge"><i></i></span><small>2 items reorder soon</small></div>
+  </div>
+ </div>
+</section>
+
+
+    <!-- OUTCOMES -->
+    <section class="section refresh-section" id="outcomes">
+      <p class="eyebrow">Outcomes</p>
+      <h2>What needs your attention today?</h2>
+      <p class="lede">Six things a connected setup keeps in front of you. Open any row for the problem, the build, and the matching demo.</p>
+      <div class="outcome-rows">
+        <button class="outcome-row" data-drawer="outcome-glance"><span class="outcome-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span><span><strong>See everything at a glance</strong><small>One live dashboard for sales, jobs, inventory, or leads, instead of five spreadsheets.</small></span><span class="row-arrow" aria-hidden="true">→</span></button>
+        <button class="outcome-row" data-drawer="outcome-leads"><span class="outcome-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><path d="M8 12h8M13 7l5 5-5 5"/></svg></span><span><strong>Never lose a lead</strong><small>Every inquiry is captured, tracked, and followed up on, automatically.</small></span><span class="row-arrow" aria-hidden="true">→</span></button>
+        <button class="outcome-row" data-drawer="outcome-busywork"><span class="outcome-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h9M5 12h14M5 19h9"/><circle cx="18" cy="5" r="2"/><circle cx="18" cy="19" r="2"/></svg></span><span><strong>Cut the busywork</strong><small>Forms fill your sheets. Sheets update your dashboards. Alerts reach you. No copy and paste.</small></span><span class="row-arrow" aria-hidden="true">→</span></button>
+        <button class="outcome-row" data-drawer="outcome-inventory"><span class="outcome-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span><strong>Know what is running low</strong><small>Inventory and supply trackers that warn you before you run out.</small></span><span class="row-arrow" aria-hidden="true">→</span></button>
+        <button class="outcome-row" data-drawer="outcome-alerts"><span class="outcome-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 3H4l2-3Z"/><circle cx="12" cy="20" r="1.6"/></svg></span><span><strong>The right alert at the right time</strong><small>Email or text alerts when something needs you, and silence when it does not.</small></span><span class="row-arrow" aria-hidden="true">→</span></button>
+        <button class="outcome-row" data-drawer="outcome-ai"><span class="outcome-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="1.8"/><circle cx="20" cy="5" r="1.8"/><circle cx="20" cy="19" r="1.8"/><path d="M6 6l4 4M18 6l-4 4M18 18l-4-4"/></svg></span><span><strong>AI that actually helps</strong><small>Smart tools that read receipts, sort requests, and summarize your week.</small></span><span class="row-arrow" aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <!-- DEMOS -->
+    <section class="section section-alt refresh-section" id="demos">
+      <p class="eyebrow">Live demos</p>
+      <h2>Don't take our word for it. Try it.</h2>
+      <p class="lede">Four working trackers, built the same way yours would be. Drag cards, search stock, mark jobs done, click anything for detail. Every panel runs on made-up data for fictional North Country businesses.</p>
+      <div class="demo-tabs" role="tablist" aria-label="Demo trackers">
+        <button role="tab" id="tab-leads" aria-selected="true" data-demo="leads" class="demo-tab active">Lead Tracker</button>
+        <button role="tab" id="tab-inventory" aria-selected="false" data-demo="inventory" class="demo-tab">Inventory Monitor</button>
+        <button role="tab" id="tab-jobs" aria-selected="false" data-demo="jobs" class="demo-tab">Job Board</button>
+        <button role="tab" id="tab-pulse" aria-selected="false" data-demo="pulse" class="demo-tab">Business Pulse</button>
+      </div>
+      <div id="demoStage"></div>
+    </section>
+
+    <!-- FLOWS -->
+    <section class="section refresh-section" id="flows">
+      <p class="eyebrow">How it works</p>
+      <h2>Here's what's happening behind the scenes.</h2>
+      <p class="lede">Your tools already hold the information. SLAIC wires them together so it moves on its own. Click any node or line to see what it does, or fire a test packet yourself.</p>
+      <div class="flow-selector" role="tablist" aria-label="Choose a workflow">
+        <button role="tab" aria-selected="true" data-flow-select="flow-inquiry" class="active">Customer inquiry</button>
+        <button role="tab" aria-selected="false" data-flow-select="flow-inventory">Inventory</button>
+        <button role="tab" aria-selected="false" data-flow-select="flow-receipt">Receipt reader</button>
+      </div>
+      <div id="flowStage"></div>
+      <button class="network-toggle" id="networkToggle" aria-expanded="false" aria-controls="network">Show the network view <span aria-hidden="true">↓</span></button>
+
+      <div class="network-panel" id="network" hidden>
+        <div class="panel-head">
+          <h3>The network view</h3><span class="demo-tag">DEMO DATA</span>
+        </div>
+        <canvas id="networkCanvas" aria-hidden="true"></canvas>
+        <div class="network-buttons" id="networkButtons" aria-label="Tools in the network"></div>
+        <p class="caption">Every tool you already use, connected into one system. Hover to see what connects to what. Click a tool for detail.</p>
+      </div>
+    </section>
+
+    <!-- MAP VISUALIZATION -->
+    <section class="map-section" id="visualization" aria-label="Interactive county visualization">
+      <div class="map-head">
+        <p class="eyebrow">Data visualization</p>
+        <h2>See your world in three dimensions.</h2>
+        <p class="lede">Dashboards are only the start. We build interactive maps and 3D-style visualizations that turn rows of data into a place you can fly through. This one tours St. Lawrence County with real Census figures for every stop.</p>
+      </div>
+  <div class="flyover-tour" data-parallax="0.015" role="group" aria-label="St. Lawrence County flyover">
    <canvas aria-hidden="true"></canvas>
    <div class="flyover-card">
     <div class="flyover-top"><div><div class="flyover-kicker flyover-type">County · New York</div><h2>St. Lawrence County</h2></div>
@@ -82,15 +173,16 @@
     <div class="flyover-nav" role="group" aria-label="Choose a stop"></div>
     <small>U.S. Census Bureau, ACS 2020-2024 and Population Estimates 2025.<br>Stylized map, not to survey scale.</small>
    </div>
-  </div>
- </div>
-</section>
+    </section>
 
     <!-- COUNTY DATA -->
     <section class="county-data" id="county-data">
 <h2>St. Lawrence County, New York</h2>
 <p>New York State's largest county by land area, bordered by 76 miles of the St. Lawrence River, with the Adirondack Park across its southern third.</p>
 <p>32 towns, 1 city, 10 villages. In 2023 the county had 1,826 employer establishments and 26,395 employees.</p>
+<p class="county-summary">105,488 people · $62,850 median household income · 1,826 employer establishments. Real Census figures for every community the flyover visits.</p>
+<details class="county-details" id="countyDetails">
+<summary>Explore all 11 communities <span aria-hidden="true">↓</span></summary>
 <p>Poverty rate 16.9% · Homeownership 71.9% · Median home value $121,900 · Educational attainment (bachelor’s or higher) 25.3%</p>
 <table><caption>County and community profiles</caption><thead><tr><th scope="col">Place</th><th scope="col">Type</th><th scope="col">Latitude</th><th scope="col">Longitude</th><th scope="col">Population¹</th><th scope="col">Median household income</th><th scope="col">Median age</th><th scope="col">Land (sq mi)</th><th scope="col">Local context</th></tr></thead><tbody>
 <tr><th scope="row">St. Lawrence County</th><td data-title="Type">county</td><td data-title="Latitude">N/A</td><td data-title="Longitude">N/A</td><td data-title="Population¹">105,488</td><td data-title="Median household income">$62,850</td><td data-title="Median age">39.3</td><td data-title="Land (sq mi)">2,679.52</td><td data-title="Local context">North Country, New York.</td></tr>
@@ -108,123 +200,121 @@
 </tbody></table>
 <p>¹ Population Estimates 2025 except * Star Lake, ACS 2020-2024. Median age in years. Madrid and Colton figures cover the entire town.</p>
 <small>U.S. Census Bureau, ACS 2020-2024 and Population Estimates 2025. County Business Patterns 2023. Map generalized from St. Lawrence County Planning.</small>
+</details>
 </section>
 
-    <!-- OUTCOMES -->
-    <section class="section" id="outcomes">
-      <p class="eyebrow">01 · What it does for you</p>
-      <h2>Built around your business, not your software.</h2>
-      <p class="lede">Six things a connected setup does for a local business. Click any module for the problem, the build, and a look at the matching demo.</p>
-      <div class="grid outcomes-grid">
-        <button class="card outcome" data-drawer="outcome-glance">
-          <span class="card-code">MOD-01</span><h3>See everything at a glance</h3>
-          <p>One live dashboard for sales, jobs, inventory, or leads, instead of five spreadsheets.</p>
-          <span class="card-more">Open module</span>
-        </button>
-        <button class="card outcome" data-drawer="outcome-leads">
-          <span class="card-code">MOD-02</span><h3>Never lose a lead</h3>
-          <p>Every inquiry is captured, tracked, and followed up on, automatically.</p>
-          <span class="card-more">Open module</span>
-        </button>
-        <button class="card outcome" data-drawer="outcome-busywork">
-          <span class="card-code">MOD-03</span><h3>Cut the busywork</h3>
-          <p>Forms fill your sheets. Sheets update your dashboards. Alerts reach you. No copy and paste.</p>
-          <span class="card-more">Open module</span>
-        </button>
-        <button class="card outcome" data-drawer="outcome-inventory">
-          <span class="card-code">MOD-04</span><h3>Know what is running low</h3>
-          <p>Inventory and supply trackers that warn you before you run out.</p>
-          <span class="card-more">Open module</span>
-        </button>
-        <button class="card outcome" data-drawer="outcome-alerts">
-          <span class="card-code">MOD-05</span><h3>The right alert at the right time</h3>
-          <p>Email or text alerts when something needs you, and silence when it does not.</p>
-          <span class="card-more">Open module</span>
-        </button>
-        <button class="card outcome" data-drawer="outcome-ai">
-          <span class="card-code">MOD-06</span><h3>AI that actually helps</h3>
-          <p>Smart tools that read receipts, sort requests, and summarize your week.</p>
-          <span class="card-more">Open module</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- DEMOS -->
-    <section class="section section-alt" id="demos">
-      <p class="eyebrow">02 · Live demos</p>
-      <h2>Don't take our word for it. Try it.</h2>
-      <p class="lede">Four working trackers, built the same way yours would be. Drag cards, search stock, mark jobs done, click anything for detail. Every panel runs on made-up data for fictional North Country businesses.</p>
-      <div class="demo-tabs" role="tablist" aria-label="Demo trackers">
-        <button role="tab" id="tab-leads" aria-selected="true" data-demo="leads" class="demo-tab active">Lead Tracker</button>
-        <button role="tab" id="tab-inventory" aria-selected="false" data-demo="inventory" class="demo-tab">Inventory Monitor</button>
-        <button role="tab" id="tab-jobs" aria-selected="false" data-demo="jobs" class="demo-tab">Job Board</button>
-        <button role="tab" id="tab-pulse" aria-selected="false" data-demo="pulse" class="demo-tab">Business Pulse</button>
-      </div>
-      <div id="demoStage"></div>
-    </section>
-
-    <!-- FLOWS -->
-    <section class="section" id="flows">
-      <p class="eyebrow">03 · Behind the scenes</p>
-      <h2>Here's what's happening behind the scenes.</h2>
-      <p class="lede">Your tools already hold the information. SLAIC wires them together so it moves on its own. Click any node or line to see what it does, or fire a test packet yourself.</p>
-      <div id="flowStage"></div>
-
-      <div class="network-panel" id="network">
-        <div class="panel-head">
-          <span class="card-code">NET-01</span><h3>The network view</h3><span class="demo-tag">DEMO DATA</span>
-        </div>
-        <canvas id="networkCanvas" aria-hidden="true"></canvas>
-        <div class="network-buttons" id="networkButtons" aria-label="Tools in the network"></div>
-        <p class="caption">Every tool you already use, connected into one system. Hover to see what connects to what. Click a tool for detail.</p>
-      </div>
-    </section>
 
     <!-- PROCESS -->
-    <section class="section section-alt" id="process">
-      <p class="eyebrow">04 · Process</p>
+    <section class="section section-alt refresh-section" id="process">
+      <p class="eyebrow">Process</p>
       <h2>Simple from start to finish.</h2>
-      <p class="lede">Four steps. Click any step to see what happens and what we would need from you.</p>
-      <div class="grid steps-grid">
-        <button class="card step" data-drawer="step-talk"><span class="card-code">Step 01</span><h3>Talk</h3><p>Tell us what's eating your time.</p><span class="card-more">Open step</span></button>
-        <button class="card step" data-drawer="step-map"><span class="card-code">Step 02</span><h3>Map</h3><p>We sketch how your info should flow.</p><span class="card-more">Open step</span></button>
-        <button class="card step" data-drawer="step-build"><span class="card-code">Step 03</span><h3>Build</h3><p>We build it on tools you already use, like Google.</p><span class="card-more">Open step</span></button>
-        <button class="card step" data-drawer="step-run"><span class="card-code">Step 04</span><h3>Run</h3><p>You get a live dashboard and alerts. We keep it running.</p><span class="card-more">Open step</span></button>
+      <p class="lede">Four steps on one line. Select a step to see what happens.</p>
+      <div class="process-line" role="tablist" aria-label="Process steps">
+        <button role="tab" aria-selected="true" class="process-step active" data-process="talk" data-process-title="Talk" data-process-text="Tell us what is eating your time. A plain conversation about where information gets stuck, with no jargon and no pitch deck." data-process-drawer="step-talk"><span class="process-dot" aria-hidden="true"></span><strong>Talk</strong><small>What is eating your time?</small></button>
+        <button role="tab" aria-selected="false" class="process-step" data-process="map" data-process-title="Map" data-process-text="We sketch how your information should flow: where it starts, where it lives, who sees it, and what happens automatically." data-process-drawer="step-map"><span class="process-dot" aria-hidden="true"></span><strong>Map</strong><small>How info should flow</small></button>
+        <button role="tab" aria-selected="false" class="process-step" data-process="build" data-process-title="Build" data-process-text="We build it on tools you already use, like Google, and you see it working with sample data before it goes live." data-process-drawer="step-build"><span class="process-dot" aria-hidden="true"></span><strong>Build</strong><small>On tools you already use</small></button>
+        <button role="tab" aria-selected="false" class="process-step" data-process="run" data-process-title="Run" data-process-text="You get a live dashboard and alerts that match how you work. We keep it running and adjust it as your business changes." data-process-drawer="step-run"><span class="process-dot" aria-hidden="true"></span><strong>Run</strong><small>Live dashboard and alerts</small></button>
+      </div>
+      <div class="process-detail" aria-live="polite">
+        <h3 id="processTitle">Talk</h3>
+        <p id="processText">Tell us what is eating your time. A plain conversation about where information gets stuck, with no jargon and no pitch deck.</p>
+        <button class="process-more" id="processMore" data-drawer="step-talk">Full detail <span aria-hidden="true">→</span></button>
       </div>
     </section>
 
     <!-- WHY SLAIC -->
-    <section class="section" id="why">
-      <p class="eyebrow">05 · Why SLAIC</p>
+    <section class="section refresh-section" id="why">
+      <p class="eyebrow">Why SLAIC</p>
       <h2>Local. Practical. Made for you.</h2>
-      <div class="grid why-grid">
-        <button class="card why-card" data-drawer="why-local"><span class="card-code">Why-01</span><h3>Local</h3><p>Based in Potsdam. We know North Country businesses.</p><span class="card-more">Read more</span></button>
-        <button class="card why-card" data-drawer="why-tools"><span class="card-code">Why-02</span><h3>Built on what you have</h3><p>Mostly Google tools you already use. No expensive new software to learn.</p><span class="card-more">Read more</span></button>
-        <button class="card why-card" data-drawer="why-custom"><span class="card-code">Why-03</span><h3>Made for you</h3><p>Every build fits your business, not a template.</p><span class="card-more">Read more</span></button>
+      <div class="why-layout">
+        <div class="why-story">
+          <p>Built and run locally in Potsdam, on the Raquette River. SLAIC Systems serves small businesses across St. Lawrence County and the North Country, where small teams wear many hats and customers expect a person, not a portal.</p>
+          <svg class="why-map settle" viewBox="0 0 520 220" role="img" aria-label="Stylized county map with Potsdam marked">
+            <path d="M28 74 Q150 18 300 38 T492 82 L468 190 Q330 222 180 204 T34 150 Z" fill="rgba(98,220,235,.06)" stroke="rgba(98,220,235,.35)"/>
+            <path d="M18 66 Q220 24 502 74" fill="none" stroke="rgba(168,236,255,.4)" stroke-width="7" stroke-linecap="round"/>
+            <text x="330" y="44" fill="#B1C2D2" font-size="12">St. Lawrence River</text>
+            <circle cx="258" cy="126" r="6" fill="#E8C476"/><circle cx="258" cy="126" r="13" fill="none" stroke="rgba(232,196,118,.5)"/>
+            <text x="274" y="131" fill="#F0F6FC" font-size="15" font-weight="600">Potsdam</text>
+            <circle cx="150" cy="104" r="4" fill="#62DCEB"/><text x="96" y="94" fill="#B1C2D2" font-size="12">Ogdensburg</text>
+            <circle cx="408" cy="82" r="4" fill="#62DCEB"/><text x="392" y="68" fill="#B1C2D2" font-size="12">Massena</text>
+            <circle cx="306" cy="112" r="4" fill="#62DCEB"/><text x="318" y="108" fill="#B1C2D2" font-size="12">Canton</text>
+          </svg>
+          <button class="nod" data-drawer="slic-history">A nod to SLIC, St. Lawrence Internet Connections, one of the region's early internet providers. <span>Read the short history →</span></button>
+        </div>
+        <div class="why-rows">
+          <button class="why-row" data-drawer="why-local"><span><strong>Local</strong><small>Based in Potsdam. We know North Country businesses.</small></span><span class="row-arrow" aria-hidden="true">→</span></button>
+          <button class="why-row" data-drawer="why-tools"><span><strong>Built on what you have</strong><small>Mostly Google tools you already use. No expensive new software to learn.</small></span><span class="row-arrow" aria-hidden="true">→</span></button>
+          <button class="why-row" data-drawer="why-custom"><span><strong>Made for you</strong><small>Every build fits your business, not a template.</small></span><span class="row-arrow" aria-hidden="true">→</span></button>
+        </div>
       </div>
-      <button class="nod" data-drawer="slic-history">
-        Built and run locally in Potsdam. A nod to SLIC, St. Lawrence Internet Connections, one of the region's early internet providers. <span>Read the short history</span>
-      </button>
     </section>
 
     <!-- BLOG TEASER -->
-    <section class="section section-alt" id="blog">
-      <p class="eyebrow">06 · Notes</p>
-      <h2>From the blog.</h2>
-      <div class="grid blog-grid">
-        <a class="card blog-card" href="/blog/introducing-slaic-systems.html"><span class="card-code">Post</span><h3>Introducing SLAIC Systems</h3><p>AI tools for the North Country, and why we started here.</p><span class="card-more">Read post</span></a>
-        <a class="card blog-card" href="/blog/custom-dashboards-small-business.html"><span class="card-code">Post</span><h3>What a custom dashboard can do</h3><p>Your jobs, schedules, and key numbers in one place.</p><span class="card-more">Read post</span></a>
-        <a class="card blog-card" href="/blog/repetitive-tasks-to-automate.html"><span class="card-code">Post</span><h3>5 repetitive tasks to automate first</h3><p>Common time drains, and where automation pays off first.</p><span class="card-more">Read post</span></a>
+    <section class="section section-alt refresh-section field-notes" id="blog">
+      <div class="notes-head">
+        <div><p class="eyebrow">Field notes</p><h2>Ideas for running a North Country business</h2></div>
+        <a class="all-articles" href="blog/">All articles <span aria-hidden="true">↗</span></a>
       </div>
+      <div class="notes-grid">
+        <a class="story-feature" href="blog/custom-dashboards-small-business.html">
+          <span class="story-art story-art-pulse settle" aria-hidden="true">
+            <svg viewBox="0 0 640 360" focusable="false">
+              <rect x="28" y="28" width="584" height="304" rx="16" fill="#0D1927" stroke="rgba(98,220,235,.28)"/>
+              <text x="56" y="72" fill="#B1C2D2" font-size="17" font-weight="600">Business Pulse · Revenue this week</text>
+              <text x="56" y="112" fill="#E8C476" font-size="38" font-weight="650">$10,850</text>
+              <text x="470" y="70" fill="#0A1420" font-size="13" font-weight="700"><tspan><tspan fill="#E8C476">Demo data</tspan></tspan></text>
+              <path class="pulse-line" d="M56 286 L140 262 L224 270 L308 238 L392 224 L476 176 L560 204" fill="none" stroke="#62DCEB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M56 286 L140 262 L224 270 L308 238 L392 224 L476 176 L560 204 L560 316 L56 316 Z" fill="rgba(98,220,235,.10)"/>
+              <g fill="#F0F6FC"><circle cx="476" cy="176" r="6"/><circle cx="560" cy="204" r="6"/></g>
+              <text x="438" y="152" fill="#F0F6FC" font-size="16" font-weight="600">Sat $2,240</text>
+              <g fill="#B1C2D2" font-size="14"><text x="48" y="344">Mon</text><text x="300" y="344">Thu</text><text x="546" y="344">Sun</text></g>
+            </svg>
+          </span>
+          <span class="story-label">Dashboards</span>
+          <span class="story-title">What a custom dashboard can do for a small business</span>
+          <span class="story-dek">See which jobs are open, what’s coming up and where a follow-up is due.</span>
+          <span class="story-read">Read the article <span class="story-arrow" aria-hidden="true">↗</span></span>
+        </a>
+        <div class="story-side">
+          <a class="story-row" href="blog/repetitive-tasks-to-automate.html">
+            <span class="story-thumb" aria-hidden="true">
+              <svg viewBox="0 0 160 120" focusable="false">
+                <rect x="12" y="34" width="34" height="44" rx="6" fill="#0D1927" stroke="rgba(98,220,235,.5)"/>
+                <path d="M20 48h18M20 58h18M20 68h11" stroke="#B1C2D2" stroke-width="3" stroke-linecap="round"/>
+                <path class="auto-path" d="M50 56 H74 M98 56 H122" stroke="rgba(98,220,235,.55)" stroke-width="2.5"/>
+                <rect x="74" y="34" width="28" height="44" rx="6" fill="#0D1927" stroke="rgba(66,214,170,.55)"/>
+                <path d="M81 48h14M81 58h14M81 68h14M88 42v30" stroke="#42D6AA" stroke-width="2.5"/>
+                <path d="M128 42a10 10 0 0 1 20 0v12l4 6H124l4-6Z" fill="none" stroke="#E8C476" stroke-width="3"/>
+                <circle class="auto-dot" cx="50" cy="56" r="4" fill="#62DCEB"/>
+              </svg>
+            </span>
+            <span class="story-row-text"><span class="story-label">Automation</span><span class="story-row-title">5 repetitive tasks to automate first</span><span class="story-dek">Five common time drains, and where automation pays off first.</span></span>
+            <span class="story-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="story-row" href="blog/introducing-slaic-systems.html">
+            <span class="story-thumb" aria-hidden="true">
+              <svg viewBox="0 0 160 120" focusable="false">
+                <path d="M10 42 Q60 14 112 26 T152 46 L144 100 Q92 116 44 104 T12 76 Z" fill="rgba(98,220,235,.07)" stroke="rgba(98,220,235,.4)"/>
+                <path d="M6 38 Q76 14 156 42" fill="none" stroke="rgba(168,236,255,.45)" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="84" cy="68" r="5" fill="#E8C476"/><circle cx="84" cy="68" r="11" fill="none" stroke="rgba(232,196,118,.55)"/>
+                <text class="potsdam-label" x="98" y="72" fill="#B1C2D2" font-size="13" font-weight="600">Potsdam</text>
+              </svg>
+            </span>
+            <span class="story-row-text"><span class="story-label">Local story</span><span class="story-row-title">Introducing SLAIC Systems</span><span class="story-dek">AI tools for the North Country, and why we started here.</span></span>
+            <span class="story-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+      <a class="all-articles all-articles-mobile" href="blog/">All articles <span aria-hidden="true">↗</span></a>
     </section>
 
     <!-- CONTACT -->
-    <section class="section" id="contact">
-      <p class="eyebrow">07 · Contact</p>
-      <h2>Let's connect your business.</h2>
+    <section class="section refresh-section" id="contact">
+      <p class="eyebrow">Contact</p>
+      <h2>What would you like to fix?</h2>
       <div class="contact-grid">
         <form class="panel contact-form" id="contactForm" novalidate>
-          <div class="panel-head"><span class="card-code">TX-01</span><h3>Open a channel</h3></div>
+          <div class="panel-head"><h3>Start a conversation</h3></div>
           <p class="chip-label" id="chipLabel">What is this about?</p>
           <div class="chips" role="group" aria-labelledby="chipLabel">
             <button type="button" class="chip" data-topic="Dashboard">Dashboard</button>
@@ -240,8 +330,8 @@
           <button class="btn btn-gold" type="submit" id="sendBtn">Send message</button>
           <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
         </form>
-        <div class="panel contact-info">
-          <div class="panel-head"><span class="card-code">TX-02</span><h3>Direct line</h3></div>
+        <div class="contact-info">
+          <h3>Direct line</h3>
           <p><span class="info-label">Email</span><a href="mailto:slaic.hq@gmail.com">slaic.hq@gmail.com</a></p>
           <p><span class="info-label">Phone</span><a href="tel:+13152444155">(315) 244-4155</a></p>
           <p><span class="info-label">Service area</span><button class="linklike" data-drawer="service-area">Serving St. Lawrence County and the North Country</button></p>
@@ -256,10 +346,10 @@
       <span>© <span id="year">2026</span> <a href="#top">SLAIC Systems</a> · St. Lawrence AI Connections · <button class="linklike" data-drawer="service-area">Potsdam, NY</button></span>
       <nav aria-label="Footer">
         <a href="#outcomes">Outcomes</a><a href="#demos">Demos</a><a href="#flows">How it works</a>
-        <a href="#process">Process</a><a href="/blog/">Blog</a><a href="#contact">Contact</a>
+        <a href="#process">Process</a><a href="blog/">Blog</a><a href="#contact">Contact</a>
         <a href="mailto:slaic.hq@gmail.com">slaic.hq@gmail.com</a><a href="tel:+13152444155">(315) 244-4155</a>
       </nav>
-      <span class="footer-status"><span class="status-dot" aria-hidden="true"></span>All systems nominal · <span id="footerClock">Potsdam time</span></span>
+      <span class="footer-status"><span id="footerClock">Potsdam time</span> · Potsdam, NY</span>
     </div>
   </footer>
 
@@ -281,5 +371,6 @@
   <script defer src="js/hero-flyover.js"></script>
   <script defer src="js/demos.js"></script>
   <script defer src="js/flows.js"></script>
+  <script defer src="js/refresh.js"></script>
 </body>
 </html>

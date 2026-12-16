@@ -262,10 +262,10 @@ button.stat:hover{border-color:var(--line-strong)}
   .section.fade{opacity:1;transform:none}
 }
 
-/* County flyover hero (external build, integrated 2026-12-16) */
-.hero#top,.county-data{background:#050912;color:#eff7ff;font:16px/1.5 Inter,Arial,sans-serif;text-align:left;isolation:isolate;container-type:inline-size}
+/* County flyover (map section) (external build, integrated 2026-12-16) */
+.hero#top,.map-section,.county-data{background:#050912;color:#eff7ff;font:16px/1.5 Inter,Arial,sans-serif;text-align:left;isolation:isolate;container-type:inline-size}
 .hero#top{display:block;position:relative;padding:0;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 73% 32%,#102839 0,transparent 50%),linear-gradient(112deg,#090f1b,#050810)}
-.hero#top *,.county-data *{box-sizing:border-box}
+.hero#top *,.map-section *,.county-data *{box-sizing:border-box}
 .hero .flyover-stage{max-width:1500px;margin:auto;display:grid;grid-template-columns:46% 54%;align-items:center}
 .hero .flyover-copy{padding:48px 0 48px 5cqw;position:relative;z-index:1}
 .hero .flyover-kicker,.county-data caption{color:#65dbea;font-size:clamp(10px,.84cqw,12px);font-weight:650;letter-spacing:.145em;text-transform:uppercase}
@@ -277,32 +277,32 @@ button.stat:hover{border-color:var(--line-strong)}
 .hero .flyover-actions a:first-child{background:#e8c476;color:#11171e;border:none}
 .hero .flyover-actions span{font-size:1.3em}
 .hero .flyover-actions a:hover,.hero button:hover{filter:brightness(1.26)}
-.hero :focus-visible,.county-data :focus-visible{outline:2px solid #6feeff;outline-offset:3px}
-.hero .flyover-tour{position:relative;padding:clamp(330px,35cqw,525px) 0 32px}
-.hero .flyover-tour canvas{position:absolute;inset:0 auto auto -14%;width:128%;height:calc(100% - 160px);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 87%,transparent),linear-gradient(transparent,#000 9%,#000 70%,transparent);mask-composite:intersect;pointer-events:none}
-.hero .flyover-card{position:relative;margin:auto;width:min(91%,550px);background:linear-gradient(125deg,#101e2df7,#0a121ef7);border:1px solid #294050;border-radius:16px;padding:21px 24px 16px;box-shadow:0 18px 54px #0004;color:#acbfd0;font-size:13px}
-.hero .flyover-top{display:flex;justify-content:space-between;align-items:center}
-.hero .flyover-card h2{margin:3px 0 0;font:600 clamp(23px,2.15cqw,32px)/1.2 Inter,Arial,sans-serif;letter-spacing:-.04em;color:white}
-.hero .flyover-card button{display:grid;place-items:center;cursor:pointer;padding:0;border:0;background:none;transition:filter .18s}
-.hero button.flyover-toggle{height:42px;width:42px;border:1px solid #345161;border-radius:50%;background:#142837}
-.hero .flyover-toggle:before{content:"";width:5px;height:13px;border-inline:3px solid #94edfa;box-sizing:content-box}
-.hero .flyover-toggle[aria-label^=Play]:before{width:0;height:0;border:7px solid transparent;border-left:11px solid #94edfa;transform:translateX(5px)}
-.hero .flyover-stats{display:grid;grid-template-columns:1fr 1.35fr auto;margin:17px 0 10px;font-size:12px}
-.hero .flyover-stats strong{display:block;font-size:clamp(22px,2cqw,30px);font-weight:550;letter-spacing:-.04em;color:white;font-variant-numeric:tabular-nums}
-.hero .flyover-stats div:first-child strong{color:#e8c476}
-.hero .flyover-chart{font-size:12px;display:grid;gap:5px}
-.hero .flyover-chart div{display:grid;grid-template-columns:132px 1fr 52px;align-items:center;gap:10px;text-align:right;font-variant-numeric:tabular-nums;color:#d2e3f1}
-.hero .flyover-chart span{text-align:left}
-.hero .flyover-chart i{background:#203443;border-radius:4px;overflow:hidden}
-.hero .flyover-chart b{height:5px;display:block;background:#39d6ea;transform-origin:left}
-.hero .flyover-chart div+div b{background:#47d5a5}
-.hero .flyover-note{font-size:12px;line-height:16px;min-height:48px;margin-top:10px}
-.hero .flyover-nav{display:flex;margin:0 -5px 6px}
-.hero .flyover-nav button{flex:1;height:32px}
-.hero .flyover-nav button:before{content:"";height:7px;width:7px;border-radius:6px;background:#496477;transition:background .16s}
-.hero .flyover-nav button:hover:before{background:#93dce8}
-.hero .flyover-nav [aria-current=true]:before{background:#49dcef;width:20px;box-shadow:0 0 11px #22d3ee4d}
-.hero .flyover-card small{display:block;color:#93aabe;font-size:11px;line-height:1.45}
+.hero :focus-visible,.map-section :focus-visible,.county-data :focus-visible{outline:2px solid #6feeff;outline-offset:3px}
+.map-section .flyover-tour{position:relative;padding:clamp(330px,35cqw,525px) 0 32px}
+.map-section .flyover-tour canvas{position:absolute;inset:0 auto auto -14%;width:128%;height:calc(100% - 160px);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 87%,transparent),linear-gradient(transparent,#000 9%,#000 70%,transparent);mask-composite:intersect;pointer-events:none}
+.map-section .flyover-card{position:relative;margin:auto;width:min(91%,550px);background:linear-gradient(125deg,#101e2df7,#0a121ef7);border:1px solid #294050;border-radius:16px;padding:21px 24px 16px;box-shadow:0 18px 54px #0004;color:#acbfd0;font-size:13px}
+.map-section .flyover-top{display:flex;justify-content:space-between;align-items:center}
+.map-section .flyover-card h2{margin:3px 0 0;font:600 clamp(23px,2.15cqw,32px)/1.2 Inter,Arial,sans-serif;letter-spacing:-.04em;color:white}
+.map-section .flyover-card button{display:grid;place-items:center;cursor:pointer;padding:0;border:0;background:none;transition:filter .18s}
+.map-section button.flyover-toggle{height:42px;width:42px;border:1px solid #345161;border-radius:50%;background:#142837}
+.map-section .flyover-toggle:before{content:"";width:5px;height:13px;border-inline:3px solid #94edfa;box-sizing:content-box}
+.map-section .flyover-toggle[aria-label^=Play]:before{width:0;height:0;border:7px solid transparent;border-left:11px solid #94edfa;transform:translateX(5px)}
+.map-section .flyover-stats{display:grid;grid-template-columns:1fr 1.35fr auto;margin:17px 0 10px;font-size:12px}
+.map-section .flyover-stats strong{display:block;font-size:clamp(22px,2cqw,30px);font-weight:550;letter-spacing:-.04em;color:white;font-variant-numeric:tabular-nums}
+.map-section .flyover-stats div:first-child strong{color:#e8c476}
+.map-section .flyover-chart{font-size:12px;display:grid;gap:5px}
+.map-section .flyover-chart div{display:grid;grid-template-columns:132px 1fr 52px;align-items:center;gap:10px;text-align:right;font-variant-numeric:tabular-nums;color:#d2e3f1}
+.map-section .flyover-chart span{text-align:left}
+.map-section .flyover-chart i{background:#203443;border-radius:4px;overflow:hidden}
+.map-section .flyover-chart b{height:5px;display:block;background:#39d6ea;transform-origin:left}
+.map-section .flyover-chart div+div b{background:#47d5a5}
+.map-section .flyover-note{font-size:12px;line-height:16px;min-height:48px;margin-top:10px}
+.map-section .flyover-nav{display:flex;margin:0 -5px 6px}
+.map-section .flyover-nav button{flex:1;height:32px}
+.map-section .flyover-nav button:before{content:"";height:7px;width:7px;border-radius:6px;background:#496477;transition:background .16s}
+.map-section .flyover-nav button:hover:before{background:#93dce8}
+.map-section .flyover-nav [aria-current=true]:before{background:#49dcef;width:20px;box-shadow:0 0 11px #22d3ee4d}
+.map-section .flyover-card small{display:block;color:#93aabe;font-size:11px;line-height:1.45}
 @container (max-width:900px){
 .hero .flyover-stage{display:block;max-width:660px}
 .hero .flyover-copy{padding:36px 5% 0}
@@ -310,11 +310,11 @@ button.stat:hover{border-color:var(--line-strong)}
 .hero .flyover-copy p{margin:0 0 21px;font-size:16px;max-width:34em}
 .hero .flyover-actions{gap:8px}
 .hero .flyover-actions a{padding:0 10px;font-size:13px;flex:auto;height:46px}
-.hero .flyover-tour{padding-top:min(67cqw,410px)}
-.hero .flyover-card{width:94%;padding:16px}
-.hero .flyover-chart div{grid-template-columns:125px 1fr 47px;gap:6px}
-.hero .flyover-stats,.hero .flyover-chart{font-size:11px}
-.hero .flyover-note{min-height:64px}
+.map-section .flyover-tour{padding-top:min(67cqw,410px)}
+.map-section .flyover-card{width:94%;padding:16px}
+.map-section .flyover-chart div{grid-template-columns:125px 1fr 47px;gap:6px}
+.map-section .flyover-stats,.map-section .flyover-chart{font-size:11px}
+.map-section .flyover-note{min-height:64px}
 .hero .flyover-kicker{font-size:9px;letter-spacing:.11em}
 }
 .county-data{padding:50px 5%;border-top:1px solid #203445}

@@ -52,7 +52,7 @@
 
   /* ---------- Helpers ---------- */
   function frame(code, title, sub, body, flow, flowLabel) {
-    return '<div class="panel-head"><span class="card-code">' + code + '</span><h3>' + title + '</h3><span class="demo-tag">DEMO DATA</span></div>' +
+    return '<div class="panel-head"><h3>' + title + '</h3><span class="demo-tag">DEMO DATA</span></div>' +
       '<p class="demo-sub">' + sub + '</p>' + body +
       '<div class="demo-foot"><button class="how-built" data-goto-flow="' + flow + '">' + flowLabel + '</button>' +
       '<span class="caption" style="margin:0">Built from a Google Form and a Google Sheet. Updates live.</span></div>';
@@ -107,7 +107,7 @@
       '<div class="stat"><b id="leadValue">' + money(st.total) + '</b><span>Pipeline value this month</span></div>' +
       '<div class="stat ring-wrap"><svg class="ring" viewBox="0 0 92 92" aria-hidden="true"><circle class="ring-bg" cx="46" cy="46" r="40"/><circle class="ring-fg" cx="46" cy="46" r="40" stroke-dasharray="' + circ + '" stroke-dashoffset="' + (circ * (1 - st.conv / 100)) + '"/></svg>' +
       '<span><b style="color:var(--gold);font-size:1.7rem">' + st.conv + '%</b><br>Booked conversion</span></div>' +
-      '<div class="stat"><b>' + leads.length + '</b><span>Open and booked leads</span></div></div>' +
+      '<div class="stat"><b id="leadCount">' + leads.length + '</b><span>Open and booked leads</span></div></div>' +
       '<div class="demo-tools"><button class="btn btn-ghost btn-small" id="addLead">Simulate a new inquiry</button></div>' +
       '<div class="pipeline">' + cols + '</div>',
       'flow-inquiry', 'How this is built: see the inquiry flow');
@@ -309,10 +309,89 @@
       }
     }
   }
+  var demoNames = ['leads', 'inventory', 'jobs', 'pulse'];
+  function demoFromUrl() {
+    try {
+      var name = new URLSearchParams(location.search).get('demo');
+      return demoNames.indexOf(name) !== -1 ? name : 'leads';
+    } catch (e) { return 'leads'; }
+  }
   document.querySelectorAll('.demo-tab').forEach(function (tab) {
-    tab.addEventListener('click', function () { showDemo(tab.getAttribute('data-demo')); });
+    tab.addEventListener('click', function () {
+      var name = tab.getAttribute('data-demo');
+      showDemo(name);
+      var url = location.pathname + '?demo=' + name + '#demos';
+      if (location.pathname + location.search + location.hash !== url) {
+        history.pushState({ demo: name }, '', url);
+      }
+    });
   });
+  window.addEventListener('popstate', function () { showDemo(demoFromUrl()); });
   S.activateDemo = showDemo;
+
+
+  /* Targeted lead move: update only the card, column counts, and totals */
+  function updateLeadTotals() {
+    var st = leadStats();
+    var v = document.getElementById('leadValue');
+    if (v) v.textContent = money(st.total);
+    var c = document.getElementById('leadCount');
+    if (c) c.textContent = leads.length;
+    var ring = document.querySelector('#leadConv .ring-fg');
+    if (ring) {
+      var circ = 2 * Math.PI * 40;
+      ring.setAttribute('stroke-dashoffset', circ * (1 - st.conv / 100));
+    }
+    var convLabel = document.querySelector('#leadConv b');
+    if (convLabel) convLabel.textContent = st.conv + '%';
+    stages.forEach(function (stage) {
+      var badge = stageEl().querySelector('[data-col-count="' + stage + '"]');
+      if (badge) badge.textContent = leads.filter(function (l) { return l.stage === stage; }).length;
+    });
+  }
+  function stageEl() { return stage; }
+  function moveLead(lead, targetStage, focusSelector) {
+    if (!lead || lead.stage === targetStage) return;
+    lead.stage = targetStage;
+    var card = stage.querySelector('[data-lead="' + lead.id + '"]');
+    var col = stage.querySelector('[data-col="' + targetStage + '"]');
+    if (!card || !col) { showDemo('leads'); return; }
+    var empty = col.querySelector('.caption');
+    if (empty) empty.remove();
+    col.appendChild(card);
+    /* refresh the card's move buttons for its new stage */
+    var idx = stages.indexOf(targetStage);
+    var moveBox = card.querySelector('.lead-move');
+    if (moveBox) {
+      moveBox.innerHTML =
+        (idx > 0 ? '<button data-move="' + lead.id + ':-1" aria-label="Move back">Back</button>' : '') +
+        (idx < stages.length - 1 ? '<button data-move="' + lead.id + ':1" aria-label="Move forward">Advance</button>' : '');
+      bindMoveButtons(moveBox);
+    }
+    /* empty-column note for the source column */
+    stage.querySelectorAll('.pipe-col').forEach(function (c) {
+      if (!c.querySelector('[data-lead]') && !c.querySelector('.caption')) {
+        var note = document.createElement('p');
+        note.className = 'caption';
+        note.textContent = 'No leads here.';
+        c.appendChild(note);
+      }
+    });
+    updateLeadTotals();
+    var focusEl = focusSelector ? card.querySelector(focusSelector) : null;
+    (focusEl || card).focus({ preventScroll: true });
+  }
+  function bindMoveButtons(scope) {
+    scope.querySelectorAll('[data-move]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var parts = btn.getAttribute('data-move').split(':');
+        var lead = leads.find(function (l) { return l.id === Number(parts[0]); });
+        var idx = stages.indexOf(lead.stage) + Number(parts[1]);
+        var target = stages[Math.max(0, Math.min(stages.length - 1, idx))];
+        moveLead(lead, target, '[data-move="' + lead.id + ':' + parts[1] + '"]');
+      });
+    });
+  }
 
   function bindDemo(name) {
     stage.querySelectorAll('[data-lead]').forEach(function (card) {
@@ -327,22 +406,14 @@
         e.dataTransfer.setData('text/plain', card.getAttribute('data-lead'));
       });
     });
-    stage.querySelectorAll('[data-move]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var parts = btn.getAttribute('data-move').split(':');
-        var lead = leads.find(function (l) { return l.id === Number(parts[0]); });
-        var idx = stages.indexOf(lead.stage) + Number(parts[1]);
-        lead.stage = stages[Math.max(0, Math.min(stages.length - 1, idx))];
-        showDemo('leads');
-      });
-    });
+    bindMoveButtons(stage);
     stage.querySelectorAll('.pipe-col').forEach(function (col) {
       col.addEventListener('dragover', function (e) { e.preventDefault(); });
       col.addEventListener('drop', function (e) {
         e.preventDefault();
         var id = Number(e.dataTransfer.getData('text/plain'));
         var lead = leads.find(function (l) { return l.id === id; });
-        if (lead) { lead.stage = col.getAttribute('data-col'); showDemo('leads'); }
+        if (lead) moveLead(lead, col.getAttribute('data-col'));
       });
     });
     var add = document.getElementById('addLead');
@@ -424,5 +495,5 @@
   registerItemDrawers();
   registerJobDrawers();
   registerPulseDrawers();
-  showDemo('leads');
+  showDemo(demoFromUrl());
 })();

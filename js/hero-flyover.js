@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 function init(){
- const root=document.querySelector('.hero .flyover-tour');
+ const root=document.querySelector('.map-section .flyover-tour');
  if(!root)return;
  const $=q=>root.querySelector(q), canvas=$('canvas'), c=canvas.getContext('2d');
  if(!c)return;

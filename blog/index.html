@@ -11,28 +11,62 @@
 <meta property="og:url" content="https://slick-beep.github.io/blog/"><meta property="og:image" content="https://slick-beep.github.io/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 
-<style>
-:root{--bg:#05090f;--panel:rgba(255,255,255,.035);--line:rgba(148,197,255,.16);--text:#eef6ff;--muted:#a9bccd;--accent:#67e8f9;--accent2:#34d399}
-*{box-sizing:border-box}body{margin:0;color:var(--text);background:radial-gradient(900px 520px at 82% -10%,rgba(34,211,238,.16),transparent 62%),linear-gradient(180deg,#05090f,#08111c 55%,#05090f);font-family:Inter,ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.7}
-a{color:var(--accent)}.wrap{width:min(860px,calc(100% - 40px));margin:0 auto}
-header{border-bottom:1px solid var(--line);background:rgba(5,9,15,.72)} .nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
-.brand{color:var(--text);text-decoration:none;font-weight:800;letter-spacing:.18em}.brand span{display:block;color:var(--muted);font-size:.68rem;letter-spacing:.1em;font-weight:600}
-nav a{color:var(--muted);text-decoration:none;margin-left:22px}nav a:hover{color:var(--text)}
-main{padding:72px 0 84px}.eyebrow{color:var(--accent);letter-spacing:.18em;text-transform:uppercase;font-size:.76rem;font-weight:700}
-h1{font-size:clamp(2.4rem,6vw,4.2rem);line-height:1.05;letter-spacing:-.04em;margin:18px 0}
-h2{font-size:1.55rem;letter-spacing:-.02em;margin:42px 0 10px}h3{margin:0 0 8px;font-size:1.3rem}
-p,li{color:var(--muted);font-size:1.05rem}.lede{font-size:1.2rem}.meta{color:var(--muted);font-size:.92rem}
-.card{border:1px solid var(--line);background:var(--panel);border-radius:22px;padding:28px;margin:18px 0}
-.card a{text-decoration:none}.card p{margin:0}.cta{border:1px solid rgba(103,232,249,.3);border-radius:22px;padding:30px;margin-top:48px;background:rgba(255,255,255,.035)}
-.btn{display:inline-block;padding:12px 19px;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#031018;font-weight:700;text-decoration:none}
-footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--muted);font-size:.92rem}
-</style></head><body>
-<header><div class="wrap nav"><a class="brand" href="/">SLAIC SYSTEMS<span>St. Lawrence AI Connections</span></a>
-<nav><a href="/#outcomes">Services</a><a href="/blog/">Blog</a><a href="/#contact">Contact</a></nav></div></header>
-<main><div class="wrap"><div class="eyebrow">SLAIC Systems</div><h1>Blog</h1><p class="lede">Practical notes on AI tools, dashboards, and automation for North Country businesses.</p><article class="card"><p class="meta">December 10, 2026</p><h3><a href="/blog/introducing-slaic-systems.html">Introducing SLAIC Systems: AI tools for the North Country</a></h3><p>SLAIC Systems (St. Lawrence AI Connections) is a Potsdam, NY business building AI tools, custom dashboards, and automation for small and local North Country businesses.</p></article><article class="card"><p class="meta">December 10, 2026</p><h3><a href="/blog/custom-dashboards-small-business.html">What a custom dashboard can do for a small North Country business</a></h3><p>A custom dashboard puts your jobs, schedules, and key numbers in one place. Here is what that looks like for a small business in St. Lawrence County, NY.</p></article><article class="card"><p class="meta">December 10, 2026</p><h3><a href="/blog/repetitive-tasks-to-automate.html">5 repetitive tasks local businesses can automate first</a></h3><p>Five common time drains for small businesses, from copying data between tools to follow-up reminders, and how automation and AI workflows can help.</p></article>
-<div class="cta"><h2 style="margin-top:0">Questions about AI tools for your business?</h2>
-<p>SLAIC Systems is based in Potsdam, NY and serves St. Lawrence County and the North Country.</p>
-<a class="btn" href="mailto:slaic.hq@gmail.com">Email slaic.hq@gmail.com</a></div>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/refresh.css">
+</head><body class="blog-page">
+<header class="topbar">
+    <a class="brand" href="../" aria-label="SLAIC Systems home">
+      <span class="brand-ring" aria-hidden="true">S</span>
+      <span><strong>SLAIC</strong><small>SYSTEMS</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="../#outcomes">Outcomes</a>
+      <a href="../#demos">Demos</a>
+      <a href="../#flows">How it works</a>
+      <a href="../#process">Process</a>
+      <a href="./" class="nav-active" aria-current="page">Blog</a>
+      <a class="nav-cta" href="../#contact">Contact</a>
+    </nav>
+  </header>
+<main class="blog-main"><div class="blog-shell">
+<p class="eyebrow">Field notes</p>
+<h1>Ideas for running a North Country business</h1>
+<p class="blog-intro">Practical notes on AI tools, dashboards, and automation for small and local businesses in St. Lawrence County.</p>
+<!-- Featured article is chosen explicitly. New posts join the dated list below in descending publication order; the feature never repeats in the list. -->
+<div class="blog-feature notes-grid">
+  <a class="story-feature" href="custom-dashboards-small-business.html">
+    <span class="story-art settle" aria-hidden="true"><svg viewBox="0 0 640 360" focusable="false" aria-hidden="true"><rect x="28" y="28" width="584" height="304" rx="16" fill="#0D1927" stroke="rgba(98,220,235,.28)"/><text x="56" y="72" fill="#B1C2D2" font-size="17" font-weight="600">Business Pulse · Revenue this week</text><text x="56" y="112" fill="#E8C476" font-size="38" font-weight="650">$10,850</text><text x="470" y="70" fill="#E8C476" font-size="13" font-weight="700">Demo data</text><path d="M56 286 L140 262 L224 270 L308 238 L392 224 L476 176 L560 204" fill="none" stroke="#62DCEB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 286 L140 262 L224 270 L308 238 L392 224 L476 176 L560 204 L560 316 L56 316 Z" fill="rgba(98,220,235,.10)"/><circle cx="476" cy="176" r="6" fill="#F0F6FC"/><text x="438" y="152" fill="#F0F6FC" font-size="16" font-weight="600">Sat $2,240</text></svg></span>
+    <span class="story-label">Dashboards</span>
+    <span class="story-title">What a custom dashboard can do for a small business</span>
+    <span class="story-dek">See which jobs are open, what’s coming up and where a follow-up is due.</span>
+    <span class="blog-meta">December 10, 2026</span>
+    <span class="story-read">Read the article <span class="story-arrow" aria-hidden="true">↗</span></span>
+  </a>
+  <div></div>
+</div>
+<div class="blog-list">
+  <a class="blog-row" href="repetitive-tasks-to-automate.html">
+    <span class="story-thumb" aria-hidden="true"><svg viewBox="0 0 160 120" focusable="false" aria-hidden="true"><rect x="12" y="34" width="34" height="44" rx="6" fill="#0D1927" stroke="rgba(98,220,235,.5)"/><path d="M20 48h18M20 58h18M20 68h11" stroke="#B1C2D2" stroke-width="3" stroke-linecap="round"/><path d="M50 56 H74 M98 56 H122" stroke="rgba(98,220,235,.55)" stroke-width="2.5"/><rect x="74" y="34" width="28" height="44" rx="6" fill="#0D1927" stroke="rgba(66,214,170,.55)"/><path d="M81 48h14M81 58h14M81 68h14M88 42v30" stroke="#42D6AA" stroke-width="2.5"/><path d="M128 42a10 10 0 0 1 20 0v12l4 6H124l4-6Z" fill="none" stroke="#E8C476" stroke-width="3"/></svg></span>
+    <span><span class="story-label">Automation</span><span class="story-row-title">5 repetitive tasks local businesses can automate first</span><span class="story-dek">Five common time drains, from copying data between tools to follow-up reminders.</span><span class="blog-meta">December 10, 2026</span></span>
+    <span class="story-arrow" aria-hidden="true">↗</span>
+  </a>
+  <a class="blog-row" href="introducing-slaic-systems.html">
+    <span class="story-thumb" aria-hidden="true"><svg viewBox="0 0 160 120" focusable="false" aria-hidden="true"><path d="M10 42 Q60 14 112 26 T152 46 L144 100 Q92 116 44 104 T12 76 Z" fill="rgba(98,220,235,.07)" stroke="rgba(98,220,235,.4)"/><path d="M6 38 Q76 14 156 42" fill="none" stroke="rgba(168,236,255,.45)" stroke-width="5" stroke-linecap="round"/><circle cx="84" cy="68" r="5" fill="#E8C476"/><circle cx="84" cy="68" r="11" fill="none" stroke="rgba(232,196,118,.55)"/><text class="potsdam-label" x="98" y="72" fill="#B1C2D2" font-size="13" font-weight="600">Potsdam</text></svg></span>
+    <span><span class="story-label">Local story</span><span class="story-row-title">Introducing SLAIC Systems: AI tools for the North Country</span><span class="story-dek">AI tools for the North Country, and why we started here.</span><span class="blog-meta">December 10, 2026</span></span>
+    <span class="story-arrow" aria-hidden="true">↗</span>
+  </a>
+</div>
 </div></main>
-<footer><div class="wrap">SLAIC Systems · St. Lawrence AI Connections · Potsdam, NY · (315) 244-4155</div></footer>
+<footer class="blog-footer"><div class="blog-footer-inner">
+      <span>© 2026 <a href="../">SLAIC Systems</a> · St. Lawrence AI Connections · Potsdam, NY</span>
+      <nav aria-label="Footer">
+        <a href="../#outcomes">Outcomes</a><a href="../#demos">Demos</a><a href="../#flows">How it works</a>
+        <a href="../#process">Process</a><a href="./">Blog</a><a href="../#contact">Contact</a>
+        <a href="mailto:slaic.hq@gmail.com">slaic.hq@gmail.com</a><a href="tel:+13152444155">(315) 244-4155</a>
+      </nav>
+    </div></footer>
+<script defer src="../js/refresh.js"></script>
 </body></html>

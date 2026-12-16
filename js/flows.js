@@ -105,7 +105,7 @@
     panel.className = 'flow-panel';
     panel.id = flow.id;
     panel.innerHTML =
-      '<div class="panel-head"><span class="card-code">' + flow.code + '</span><h3>' + flow.title + '</h3><span class="demo-tag">DEMO DATA</span></div>' +
+      '<div class="panel-head"><h3>' + flow.title + '</h3><span class="demo-tag">DEMO DATA</span></div>' +
       '<p class="demo-sub">' + flow.sub + '</p>' +
       '<div class="flow-grid"><div class="flow-svg-wrap"></div>' +
       '<div><div class="flow-log" aria-live="polite"></div>' +
@@ -185,7 +185,7 @@
   function animateAlong(state, path, done) {
     if (reduced || !path) { done(); return; }
     var len = path.getTotalLength();
-    var start = null, dur = 650;
+    var start = null, dur = 140; /* whole route lands in roughly 800ms */
     state.packet.setAttribute('opacity', '1');
     function step(ts) {
       if (!start) start = ts;
@@ -222,7 +222,7 @@
         setTimeout(function () { ne.g.classList.remove('flash'); }, 500);
         logLine(state, steps[i][1]);
         i += 1;
-        setTimeout(next, reduced ? 60 : 420);
+        setTimeout(next, reduced ? 60 : 30);
       };
       if (i === 0) { finish(); return; }
       var prev = steps[i - 1][0];
@@ -248,7 +248,7 @@
         var state = flowState[en.target.id];
         if (!state) return;
         state.inView = en.isIntersecting;
-        if (en.isIntersecting && !reduced) runFlow(en.target.id, true);
+        if (en.isIntersecting && !reduced && !en.target.dataset.packetDone) { en.target.dataset.packetDone = '1'; runFlow(en.target.id, false); }
         if (!en.isIntersecting && state.timer) { clearTimeout(state.timer); state.timer = null; }
       });
     }, { threshold: 0.35 });
