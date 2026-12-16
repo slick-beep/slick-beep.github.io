@@ -341,4 +341,5 @@ button.stat:hover{border-color:var(--line-strong)}
 .hero .node-label{position:static;transform:none;font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.16em;color:#cfe9f5;padding:9px 13px;border:1px solid rgba(90,200,255,.25);border-radius:999px;background:rgba(5,10,17,.55);min-height:38px;cursor:pointer;transition:border-color .18s,background .18s}
 .hero .node-label:hover{border-color:#22d3ee;background:rgba(60,212,255,.12)}
 .hero .hero-hint{color:#93aabe;font-size:.85rem;margin-top:14px}
-.hero .hero-hint #hudClock{color:#cfe9f5;font-family:"JetBrains Mono",monospace;font-size:.8rem}
+.hero .hero-clock{color:#6f879c;font-size:.78rem;margin-top:6px}
+.hero .hero-clock #hudClock{color:#a9c6d8;font-family:"JetBrains Mono",monospace;font-size:.78rem}
