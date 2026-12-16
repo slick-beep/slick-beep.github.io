@@ -2,27 +2,87 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://slick-beep.github.io/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://slick-beep.github.io/services/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://slick-beep.github.io/services/custom-dashboards/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://slick-beep.github.io/services/business-automation/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://slick-beep.github.io/services/ai-workflow-setup/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://slick-beep.github.io/services/lead-tracking/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://slick-beep.github.io/services/inventory-tracking/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://slick-beep.github.io/areas/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://slick-beep.github.io/areas/potsdam-ny/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://slick-beep.github.io/areas/canton-ny/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://slick-beep.github.io/areas/massena-ny/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://slick-beep.github.io/areas/ogdensburg-ny/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://slick-beep.github.io/areas/gouverneur-ny/</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
     <loc>https://slick-beep.github.io/blog/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
     <loc>https://slick-beep.github.io/blog/introducing-slaic-systems.html</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
     <loc>https://slick-beep.github.io/blog/custom-dashboards-small-business.html</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
     <loc>https://slick-beep.github.io/blog/repetitive-tasks-to-automate.html</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
   </url>
 </urlset>

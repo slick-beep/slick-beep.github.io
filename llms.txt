@@ -14,3 +14,19 @@
 - [Introducing SLAIC Systems](https://slick-beep.github.io/blog/introducing-slaic-systems.html)
 - [What a custom dashboard can do for a small North Country business](https://slick-beep.github.io/blog/custom-dashboards-small-business.html)
 - [5 repetitive tasks local businesses can automate first](https://slick-beep.github.io/blog/repetitive-tasks-to-automate.html)
+
+## Services
+- [Services](https://slick-beep.github.io/services/)
+- [Custom dashboards](https://slick-beep.github.io/services/custom-dashboards/)
+- [Business automation](https://slick-beep.github.io/services/business-automation/)
+- [AI workflow setup](https://slick-beep.github.io/services/ai-workflow-setup/)
+- [Lead tracking](https://slick-beep.github.io/services/lead-tracking/)
+- [Inventory tracking](https://slick-beep.github.io/services/inventory-tracking/)
+
+## Service areas
+- [Service areas](https://slick-beep.github.io/areas/)
+- [Potsdam, NY](https://slick-beep.github.io/areas/potsdam-ny/)
+- [Canton, NY](https://slick-beep.github.io/areas/canton-ny/)
+- [Massena, NY](https://slick-beep.github.io/areas/massena-ny/)
+- [Ogdensburg, NY](https://slick-beep.github.io/areas/ogdensburg-ny/)
+- [Gouverneur, NY](https://slick-beep.github.io/areas/gouverneur-ny/)

@@ -270,3 +270,46 @@ section[id]{scroll-margin-top:84px}
  .dash-gauge i{width:86%;transition:none}
  .parallax-wash{display:none}
 }
+
+/* QA fix 2026-12-16: explicit flyover stage. The old layout hid the canvas
+   behind a huge cqw padding-top, an absolutely positioned masked canvas
+   (mask-composite can blank it), and a parallax transform on the tour
+   container. Canvas now has a real height in normal flow, no mask, and the
+   stat card overlaps it by a fixed amount, so card.offsetTop (the map
+   height the flyover JS draws against) stays correct. */
+.map-section .flyover-tour{position:relative;max-width:1120px;margin:18px auto 0;padding:0;transform:none;will-change:auto}
+.map-section .flyover-tour canvas{position:relative;inset:auto;display:block;width:100%;height:clamp(340px,50vw,560px);mask-image:none;-webkit-mask-image:none;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,#0d2233 0,transparent 68%)}
+.map-section .flyover-card{position:relative;z-index:2;margin:-64px auto 0;width:min(92%,560px);background:linear-gradient(125deg,#101e2df7,#0a121ef7);border:1px solid #294050;border-radius:16px;padding:21px 24px 16px;box-shadow:0 18px 54px rgba(0,0,0,.45);color:#acbfd0;font-size:13px}
+.map-section .flyover-stats{display:grid;grid-template-columns:1fr 1.35fr auto;gap:8px 22px;margin:17px 0 12px;font-size:12px}
+.map-section .flyover-stats>div{display:flex;flex-direction:column;gap:5px;color:#93aabe}
+.map-section .flyover-stats strong{display:block;font-size:clamp(22px,2.4vw,30px);line-height:1.1;font-weight:600;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
+.map-section .flyover-stats div:first-child strong{color:#e8c476}
+.map-section .flyover-nav{display:flex;gap:2px;margin:10px -4px 6px}
+.map-section .flyover-nav button{flex:1;height:36px;min-height:36px;display:grid;place-items:center;background:none;border:0;cursor:pointer}
+.map-section .flyover-nav button:before{content:"";height:8px;width:8px;border-radius:6px;background:#5b7a8f}
+.map-section .flyover-nav [aria-current=true]:before{background:#49dcef;width:22px;box-shadow:0 0 11px rgba(34,211,238,.4)}
+.map-section button.flyover-toggle{flex:none;height:44px;width:44px;border:1px solid #3d5a6e;border-radius:50%;background:#16293a;display:grid;place-items:center;cursor:pointer}
+.map-section .flyover-toggle:before{content:"";width:5px;height:13px;border-inline:3px solid #94edfa;box-sizing:content-box}
+.map-section .flyover-toggle[aria-label^=Play]:before{width:0;height:0;border:7px solid transparent;border-left:11px solid #94edfa;transform:translateX(5px)}
+@media(max-width:640px){
+ .map-section .flyover-tour canvas{height:360px}
+ .map-section .flyover-card{width:96%;padding:16px;margin-top:-44px}
+ .map-section .flyover-stats{gap:6px 14px}
+}
+/* Hero minors: toast clear of the DEMO DATA badge, inventory clear of the
+   third tracker row, matched clock/date type. */
+.dash-visual{padding:76px 5% 122px 2%}
+.dash-alert{top:2px;right:4%;z-index:3}
+.dash-head .demo-tag{position:relative;z-index:4}
+.dash-inventory{left:-1%;bottom:0;z-index:3}
+.hero .flyover-copy p.hero-hint{font-size:.86rem;margin:14px 0 0;color:#93aabe}
+.hero .flyover-copy p.hero-clock{font-size:.85rem;line-height:1.5;margin:6px 0 0;color:#8fa9bc}
+.hero .hero-clock #hudClock,.hero .hero-clock #hudDate{font-family:"JetBrains Mono",monospace;font-size:.85rem;color:#a9c6d8}
+@media(max-width:900px){
+ .dash-visual{padding:72px 5% 118px}
+ .dash-alert{right:5%}
+ .dash-inventory{left:5%}
+}
+/* Network toggle: align with the section container, even gap above panel */
+.refresh-section>.network-toggle{display:flex;align-items:center;gap:8px;width:100%;max-width:1230px;margin:18px auto 0;padding:12px 0;text-align:left}
+.network-panel{margin-top:14px}

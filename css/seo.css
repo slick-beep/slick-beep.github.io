@@ -1,0 +1,17 @@
+/* SEO service and area pages: cards, stats, FAQ, demo callout */
+.seo-cards{list-style:none;padding:0;margin:28px 0;display:grid;gap:14px}
+.seo-cards a{display:block;padding:18px 20px;border:1px solid rgba(98,220,235,.22);border-radius:14px;background:rgba(13,25,39,.55);text-decoration:none;transition:border-color .18s ease,transform .18s ease}
+.seo-cards a:hover,.seo-cards a:focus-visible{border-color:rgba(98,220,235,.55);transform:translateY(-1px)}
+.seo-cards strong{display:block;color:#F0F6FC;font-size:19px;margin-bottom:6px}
+.seo-cards span{color:#B1C2D2;font-size:16px;line-height:1.55}
+.seo-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin:24px 0}
+.seo-stats div{padding:16px;border:1px solid rgba(98,220,235,.2);border-radius:14px;background:rgba(13,25,39,.55)}
+.seo-stats small{display:block;color:#8FA6BA;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.seo-stats strong{color:#E8C476;font-size:26px;font-weight:650}
+.seo-source{font-size:15px;color:#8FA6BA}
+.seo-demo{margin:28px 0;padding:20px;border:1px solid rgba(232,196,118,.35);border-radius:14px;background:rgba(13,25,39,.55)}
+.seo-demo p{margin:10px 0 0}
+.seo-faq{border-top:1px solid rgba(98,220,235,.18);padding:14px 0}
+.seo-faq summary{cursor:pointer;color:#F0F6FC;font-weight:600}
+.seo-faq p{margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){.seo-cards a{transition:none}.seo-cards a:hover{transform:none}}

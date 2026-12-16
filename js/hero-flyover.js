@@ -287,7 +287,7 @@ function init(){
  }
  function draw(){
  if(!W||!H)return;
- tile=tile||terrain();
+ if(!tile){try{tile=terrain()}catch(e){tile=document.createElement('canvas');tile.width=tile.height=1000;const tg=tile.getContext('2d');tg.fillStyle='#12344a';tg.fillRect(0,0,1000,1000)}}
  const [x,y,z,a]=camera(),cs=Math.cos(a),sn=Math.sin(a),sy=.69,
  h=card.offsetTop,cx=W/2,cy=h*.51,scale=Math.min(W*.73/980,h*.86/665)*z;
  const project=([X,Y])=>[cx+scale*((X-x)*cs-(Y-y)*sn),cy+scale*sy*((X-x)*sn+(Y-y)*cs)];
